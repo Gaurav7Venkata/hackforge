@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HackForge — The Hackathon Survival Guide. A shared technical knowledge hub for a 3-member CSE team competing in a 24-hour Space Stone: Cybersecurity & Digital Trust hackathon." />
+  <title>HackForge — The Hackathon Survival Guide</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Subtle ambient Space Stone background glow -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-blue"></div>
+    <div class="glow glow-purple"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Reading Progress Bar -->
+  <div class="progress-rail" aria-hidden="true">
+    <div class="progress-fill" id="readingProgress"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop (inside app-shell so z-index stacks cleanly beneath .sidebar) -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary documentation navigation">
+      <div class="sidebar-header">
+        <a href="#home" class="brand" data-nav-link="home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <defs>
+                <linearGradient id="logoGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="55%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+              </defs>
+              <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" fill="url(#logoGrad)" fill-opacity="0.18" stroke="url(#logoGrad)" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="20,10 28.5,15 28.5,25 20,30 11.5,25 11.5,15" fill="url(#logoGrad)" fill-opacity="0.92" />
+              <path d="M20 3V10M35 11.5L28.5 15M35 28.5L28.5 25M20 37V30M5 28.5L11.5 25M5 11.5L11.5 15" stroke="#dbeafe" stroke-opacity="0.65" stroke-width="1.2" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>HACKFORGE</strong>
+            <span>Survival Guide</span>
+          </span>
+        </a>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-theme-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Space Stone · Cyber &amp; Digital Trust</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Sections">
+        <div class="nav-group-label">Documentation</div>
+        <a href="#home" class="nav-link active" data-nav-link="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home Dashboard</span>
+        </a>
+        <a href="#prompts" class="nav-link" data-nav-link="prompts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+          <span>AI Prompt Library</span>
+          <span class="nav-count" id="navCountPrompts">14</span>
+        </a>
+        <a href="#git" class="nav-link" data-nav-link="git">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6M18 9a6 6 0 0 1-6 6H9"/></svg>
+          <span>Git &amp; GitHub Guide</span>
+          <span class="nav-count" id="navCountGit">10</span>
+        </a>
+        <a href="#masterclass" class="nav-link" data-nav-link="masterclass">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Dev Masterclass</span>
+          <span class="nav-count" id="navCountMasterclass">10</span>
+        </a>
+        <a href="#integration" class="nav-link" data-nav-link="integration">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4M6.5 10v1.5a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V10M12 13.5V14"/></svg>
+          <span>Code Integration</span>
+        </a>
+        <a href="#troubleshooting" class="nav-link" data-nav-link="troubleshooting">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Troubleshooting</span>
+          <span class="nav-count" id="navCountTroubleshooting">8</span>
+        </a>
+        <a href="#workflow" class="nav-link" data-nav-link="workflow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Team Workflow</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Readiness Widget -->
+      <div class="sidebar-footer">
+        <div class="readiness-card">
+          <div class="readiness-head">
+            <span>Hackathon Readiness</span>
+            <strong id="readinessPercent">0%</strong>
+          </div>
+          <div class="readiness-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="readinessBarTrack">
+            <div class="readiness-fill" id="readinessFill"></div>
+          </div>
+          <p class="readiness-caption"><span id="readinessDone">0</span> of <span id="readinessTotal">0</span> checklist tasks done</p>
+        </div>
+        <div class="sidebar-meta">
+          <span>24-Hour Sprint Hub</span>
+          <span class="kbd-hint"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Sticky Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span class="breadcrumb-root">HackForge</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current" id="activeBreadcrumb">Home Dashboard</span>
+          </div>
+        </div>
+
+        <div class="topbar-search">
+          <div class="search-box" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input
+              type="search"
+              id="globalSearch"
+              class="search-input"
+              placeholder="Search prompts, Git commands, APIs, errors..."
+              autocomplete="off"
+              aria-label="Search HackForge documentation"
+              aria-controls="searchResults"
+              aria-expanded="false"
+            />
+            <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </div>
+          <div class="search-results" id="searchResults" role="listbox" aria-label="Search results" hidden></div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="status-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>3-Dev Team · 24h</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- Main Documentation Content -->
+      <main class="content" id="mainContent">
+
+        <!-- ============================================================
+             SECTION 1: HOME DASHBOARD
+             ============================================================ -->
+        <section id="home" class="doc-section" data-section-title="Home Dashboard">
+          <div class="hero-card">
+            <div class="hero-content">
+              <div class="hero-eyebrow">
+                <span class="badge badge-purple">Space Stone Theme</span>
+                <span class="badge badge-blue">Cybersecurity &amp; Digital Trust</span>
+                <span class="badge badge-neutral">24-Hour Hackathon</span>
+              </div>
+              <h1 class="hero-title">
+                HACKFORGE <span class="gradient-text">Survival Guide</span>
+              </h1>
+              <p class="hero-subtitle">
+                A shared technical playbook for three CSE students building fast, clean, and reliable software under hackathon pressure. Everything you need—from AI-assisted prompts and GitHub workflows to API integration and 3 AM debugging.
+              </p>
+              <div class="hero-actions">
+                <a href="#prompts" class="btn btn-primary" data-jump-to="prompts">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                  Browse AI Prompts
+                </a>
+                <a href="#integration" class="btn btn-secondary" data-jump-to="integration">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4M12 10.5V14"/></svg>
+                  View API Architecture
+                </a>
+                <button type="button" class="btn btn-ghost" id="heroSearchTrigger">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  Quick Search
+                </button>
+              </div>
+            </div>
+            <div class="hero-stats" aria-label="Knowledge hub summary">
+              <div class="stat-tile">
+                <span class="stat-value">14</span>
+                <span class="stat-label">Ready AI Prompts</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-value">10</span>
+                <span class="stat-label">Git &amp; GitHub Guides</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-value">10</span>
+                <span class="stat-label">Core Dev Concepts</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-value">8</span>
+                <span class="stat-label">Debug Playbooks</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Access Cards -->
+          <div class="subsection-header">
+            <h2>Quick-Access Modules</h2>
+            <p>Jump straight to the guide you need right now.</p>
+          </div>
+          <div class="quick-grid" id="quickAccessGrid"></div>
+
+          <!-- Preparation Roadmap & Team Roles -->
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Pre-Hackathon Preparation Roadmap</h3>
+                  <p>Check off tasks as your team gets ready. Progress saves locally in your browser.</p>
+                </div>
+                <button type="button" class="btn-mini" id="resetRoadmapBtn">Reset</button>
+              </div>
+              <ul class="checklist" id="roadmapChecklist"></ul>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Core Engineering Principles</h3>
+                  <p>Non-negotiable rules to keep a 3-person build stable for 24 hours.</p>
+                </div>
+              </div>
+              <div class="principles-list" id="principlesList"></div>
+            </div>
+          </div>
+
+          <!-- Team Responsibilities Snapshot -->
+          <div class="subsection-header">
+            <h2>Three-Member Team Responsibilities</h2>
+            <p>Clear ownership prevents duplicate work and late-night merge chaos.</p>
+          </div>
+          <div class="roles-grid" id="homeRolesGrid"></div>
+
+          <div class="callout callout-info">
+            <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <div>
+              <strong>AI Trust &amp; Security Notice:</strong> AI coding assistants speed up boilerplate and debugging, but their outputs are <em>not guaranteed to be accurate or secure</em>. Always read generated code, test inputs and edge cases manually, never paste API keys or private credentials into prompts, and avoid claiming unverified cybersecurity detection capabilities during your pitch.
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 2: AI PROMPT LIBRARY
+             ============================================================ -->
+        <section id="prompts" class="doc-section" data-section-title="AI Prompt Library">
+          <div class="section-header">
+            <div class="section-kicker">01 · Prompt Engineering</div>
+            <h2>AI Prompt Library</h2>
+            <p>14 structured, copy-ready prompts designed for every stage of a 24-hour build. Replace bracketed placeholders like <code>[PROJECT NAME]</code> or fill them in once below to update all prompts instantly.</p>
+          </div>
+
+          <!-- Placeholder Filler Bar -->
+          <div class="panel filler-panel">
+            <div class="filler-top">
+              <div>
+                <strong>Quick Placeholder Auto-Fill</strong>
+                <span class="muted">Optional — type your team's details once to customize every prompt below before copying.</span>
+              </div>
+              <div class="filler-actions">
+                <button type="button" class="btn-mini" id="toggleFillerBtn" aria-expanded="false" aria-controls="fillerFields">Customize Fields</button>
+                <button type="button" class="btn-mini" id="resetFillerBtn">Clear</button>
+              </div>
+            </div>
+            <div class="filler-fields" id="fillerFields" hidden>
+              <label class="field">
+                <span>[PROJECT NAME]</span>
+                <input type="text" data-placeholder-key="PROJECT NAME" placeholder="e.g. TrustLens" />
+              </label>
+              <label class="field">
+                <span>[PROBLEM STATEMENT]</span>
+                <input type="text" data-placeholder-key="PROBLEM STATEMENT" placeholder="e.g. Detecting suspicious phishing URLs" />
+              </label>
+              <label class="field">
+                <span>[TECH STACK]</span>
+                <input type="text" data-placeholder-key="TECH STACK" placeholder="e.g. HTML/JS + FastAPI + OpenAI/Gemini API" />
+              </label>
+              <label class="field">
+                <span>[FEATURE]</span>
+                <input type="text" data-placeholder-key="FEATURE" placeholder="e.g. URL risk score & explanation card" />
+              </label>
+              <label class="field">
+                <span>[ENDPOINT]</span>
+                <input type="text" data-placeholder-key="ENDPOINT" placeholder="e.g. POST /api/analyze" />
+              </label>
+              <label class="field">
+                <span>[ERROR MESSAGE]</span>
+                <input type="text" data-placeholder-key="ERROR MESSAGE" placeholder="e.g. TypeError: Failed to fetch" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Filter & Expand Controls -->
+          <div class="toolbar">
+            <div class="filter-pills" id="promptFilters" role="tablist" aria-label="Filter prompts by category"></div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-mini" id="promptsExpandAll">Expand All</button>
+              <button type="button" class="btn-mini" id="promptsCollapseAll">Collapse All</button>
+            </div>
+          </div>
+
+          <div class="cards-grid prompts-grid" id="promptsContainer"></div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 3: GIT & GITHUB GUIDE
+             ============================================================ -->
+        <section id="git" class="doc-section" data-section-title="Git & GitHub Guide">
+          <div class="section-header">
+            <div class="section-kicker">02 · Version Control</div>
+            <h2>Git &amp; GitHub Guide</h2>
+            <p>A practical survival guide to collaborating without overwriting each other's work. Every command is ready to copy straight into your terminal.</p>
+          </div>
+
+          <!-- Daily Loop Visual -->
+          <div class="panel workflow-strip-panel">
+            <div class="panel-header">
+              <div>
+                <h3>The 6-Step Hackathon Git Loop</h3>
+                <p>Repeat this safe cycle for every feature or bug fix.</p>
+              </div>
+              <button type="button" class="btn-copy" data-copy-text="git checkout main && git pull origin main && git checkout -b feat/my-feature">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy Start Loop</span>
+              </button>
+            </div>
+            <div class="flow-strip" id="gitLoopStrip"></div>
+          </div>
+
+          <div class="toolbar">
+            <div class="muted" id="gitSummary">10 essential concepts &amp; command playbooks</div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-mini" id="gitExpandAll">Expand All</button>
+              <button type="button" class="btn-mini" id="gitCollapseAll">Collapse All</button>
+            </div>
+          </div>
+
+          <div class="accordion-stack" id="gitContainer"></div>
+
+          <!-- Starter Config Templates -->
+          <div class="two-col-grid mt-lg">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Starter <code>.gitignore</code></h3>
+                  <p>Put this at your repo root before your very first commit.</p>
+                </div>
+                <button type="button" class="btn-copy" id="copyGitignoreBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre class="code-block"><code id="gitignoreTemplate"></code></pre>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Safe <code>.env.example</code> Template</h3>
+                  <p>Commit <code>.env.example</code> with blank values. Never commit <code>.env</code>.</p>
+                </div>
+                <button type="button" class="btn-copy" id="copyEnvBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre class="code-block"><code id="envTemplate"></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 4: DEVELOPMENT MASTERCLASS
+             ============================================================ -->
+        <section id="masterclass" class="doc-section" data-section-title="Development Masterclass">
+          <div class="section-header">
+            <div class="section-kicker">03 · Fundamentals</div>
+            <h2>Development Masterclass</h2>
+            <p>Beginner-friendly foundations explained using one consistent lens: <strong>Concept → Why it exists → Simple example → Hackathon application</strong>.</p>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-pills" id="masterclassFilters" role="tablist" aria-label="Filter masterclass concepts"></div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-mini" id="masterclassExpandAll">Expand All</button>
+              <button type="button" class="btn-mini" id="masterclassCollapseAll">Collapse All</button>
+            </div>
+          </div>
+
+          <div class="accordion-stack" id="masterclassContainer"></div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 5: CODE INTEGRATION GUIDE
+             ============================================================ -->
+        <section id="integration" class="doc-section" data-section-title="Code Integration Guide">
+          <div class="section-header">
+            <div class="section-kicker">04 · System Glue</div>
+            <h2>Code Integration Guide</h2>
+            <p>How three developers independently build Frontend, Backend, and AI Processing—then connect everything cleanly through agreed API contracts without waiting on each other.</p>
+          </div>
+
+          <!-- Interactive Architecture Diagram -->
+          <div class="panel arch-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Interactive Data-Flow Diagram</h3>
+                <p>Click any layer below to inspect its responsibility, inputs, outputs, and failure checks.</p>
+              </div>
+              <span class="badge badge-blue">Illustrative: URL / Text Risk Analyzer</span>
+            </div>
+
+            <div class="arch-diagram" role="group" aria-label="System data flow layers">
+              <button type="button" class="arch-node active" data-arch-node="frontend">
+                <span class="arch-step">01 · Member A</span>
+                <strong>Frontend UI</strong>
+                <span class="arch-sub">HTML / CSS / JS or React</span>
+                <span class="arch-port">localhost:5500 / 5173</span>
+              </button>
+
+              <div class="arch-arrow" aria-hidden="true">
+                <span>HTTP JSON</span>
+                <svg viewBox="0 0 40 16" fill="none"><path d="M2 8h34m0 0-6-5m6 5-6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <small>POST /api/analyze</small>
+              </div>
+
+              <button type="button" class="arch-node" data-arch-node="backend">
+                <span class="arch-step">02 · Member B</span>
+                <strong>Backend API</strong>
+                <span class="arch-sub">FastAPI / Node Express</span>
+                <span class="arch-port">localhost:8000 / 3000</span>
+              </button>
+
+              <div class="arch-arrow" aria-hidden="true">
+                <span>Function / HTTP</span>
+                <svg viewBox="0 0 40 16" fill="none"><path d="M2 8h34m0 0-6-5m6 5-6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <small>analyze_input()</small>
+              </div>
+
+              <button type="button" class="arch-node" data-arch-node="ai">
+                <span class="arch-step">03 · Member C</span>
+                <strong>AI Processing Module</strong>
+                <span class="arch-sub">Heuristics + LLM API</span>
+                <span class="arch-port">Structured JSON output</span>
+              </button>
+
+              <div class="arch-arrow arch-arrow-dim" aria-hidden="true">
+                <span>Optional</span>
+                <svg viewBox="0 0 40 16" fill="none"><path d="M2 8h34m0 0-6-5m6 5-6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <small>Save / Read logs</small>
+              </div>
+
+              <button type="button" class="arch-node" data-arch-node="storage">
+                <span class="arch-step">04 · Optional</span>
+                <strong>Database / Storage</strong>
+                <span class="arch-sub">SQLite / Supabase / JSON</span>
+                <span class="arch-port">Recent scan history</span>
+              </button>
+            </div>
+
+            <div class="arch-detail" id="archDetail"></div>
+          </div>
+
+          <!-- API Contracts -->
+          <div class="subsection-header">
+            <h2>API Contracts (Request &amp; Response Formats)</h2>
+            <p>Agree on this JSON shape in Hour 1. Frontend can mock the response while Backend and AI build in parallel.</p>
+          </div>
+          <div class="contracts-grid" id="apiContractsGrid"></div>
+
+          <!-- Ownership Matrix & GitHub Integration -->
+          <div class="two-col-grid mt-lg">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Module Ownership Matrix</h3>
+                  <p>One folder per owner drastically reduces Git conflicts.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Folder / Module</th>
+                      <th>Owner</th>
+                      <th>Main Output</th>
+                      <th>Rule</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ownershipTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>GitHub Integration Flow</h3>
+                  <p>How separate branches become one working demo.</p>
+                </div>
+              </div>
+              <ol class="step-list" id="githubIntegrationSteps"></ol>
+            </div>
+          </div>
+
+          <!-- Integration Testing Checklist -->
+          <div class="panel mt-lg">
+            <div class="panel-header">
+              <div>
+                <h3>Integration Testing Checklist</h3>
+                <p>Run this exact sequence after merging Frontend + Backend + AI before calling a milestone complete.</p>
+              </div>
+              <button type="button" class="btn-mini" id="resetIntegrationBtn">Reset</button>
+            </div>
+            <ul class="checklist checklist-two-col" id="integrationChecklist"></ul>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 6: TROUBLESHOOTING CENTRE
+             ============================================================ -->
+        <section id="troubleshooting" class="doc-section" data-section-title="Troubleshooting Centre">
+          <div class="section-header">
+            <div class="section-kicker">05 · Rapid Recovery</div>
+            <h2>Troubleshooting Centre</h2>
+            <p>Fast diagnosis for the 8 failures that drain the most time in student hackathons. Each card includes exact fixes and a ready-to-copy AI debugging prompt.</p>
+          </div>
+
+          <div class="callout callout-warn">
+            <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <div>
+              <strong>The 15-Minute Rule:</strong> If a bug stalls you for 15 minutes, stop guessing alone. Copy the exact error message + stack trace, check the playbook below, and tell your teammate right away so two eyes can unblock it.
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-pills" id="troubleFilters" role="tablist" aria-label="Filter troubleshooting guides"></div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-mini" id="troubleExpandAll">Expand All</button>
+              <button type="button" class="btn-mini" id="troubleCollapseAll">Collapse All</button>
+            </div>
+          </div>
+
+          <div class="accordion-stack" id="troubleshootingContainer"></div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 7: TEAM WORKFLOW
+             ============================================================ -->
+        <section id="workflow" class="doc-section" data-section-title="Team Workflow">
+          <div class="section-header">
+            <div class="section-kicker">06 · Execution Strategy</div>
+            <h2>Team Workflow &amp; 24-Hour Plan</h2>
+            <p>Winning teams don't just write code—they coordinate smoothly, protect working demos, and keep scope disciplined from Hour 0 to final pitch.</p>
+          </div>
+
+          <!-- 3-Member Role Matrix -->
+          <div class="roles-grid" id="workflowRolesGrid"></div>
+
+          <!-- Parallel Dev + Communication -->
+          <div class="two-col-grid mt-lg">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Parallel Development Protocol</h3>
+                  <p>How all three members ship code at the same time without blocking each other.</p>
+                </div>
+              </div>
+              <div class="principles-list" id="parallelList"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Communication Cadence &amp; Standup Template</h3>
+                  <p>Keep syncs under 3 minutes so everyone returns to flow quickly.</p>
+                </div>
+                <button type="button" class="btn-copy" id="copyStandupBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy Template</span>
+                </button>
+              </div>
+              <div class="cadence-list" id="cadenceList"></div>
+              <pre class="code-block mt-sm"><code id="standupTemplate"></code></pre>
+            </div>
+          </div>
+
+          <!-- Code Ownership Rules -->
+          <div class="panel mt-lg">
+            <div class="panel-header">
+              <div>
+                <h3>Code Ownership &amp; Branch Protection Rules</h3>
+                <p>Lightweight team agreements that save hours of cleanup.</p>
+              </div>
+            </div>
+            <div class="mini-grid-3" id="ownershipRulesGrid"></div>
+          </div>
+
+          <!-- Checkable Integration Checkpoints -->
+          <div class="panel mt-lg">
+            <div class="panel-header">
+              <div>
+                <h3>Integration Checkpoints</h3>
+                <p>Do not push past a checkpoint until the current demo runs end-to-end.</p>
+              </div>
+              <button type="button" class="btn-mini" id="resetCheckpointsBtn">Reset</button>
+            </div>
+            <ul class="checklist checklist-two-col" id="checkpointsList"></ul>
+          </div>
+
+          <!-- 24-Hour Execution Timeline -->
+          <div class="subsection-header">
+            <h2>24-Hour Execution Strategy</h2>
+            <p>A realistic hour-by-hour battle plan including rest rotations, code freeze, and demo rehearsal.</p>
+          </div>
+          <div class="timeline" id="timelineContainer"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+          <div class="footer-brand">
+            <strong>HACKFORGE</strong>
+            <span>— Built for CSE students competing under Space Stone: Cybersecurity &amp; Digital Trust.</span>
+          </div>
+          <div class="footer-links">
+            <a href="#home" data-jump-to="home">Home</a>
+            <a href="#prompts" data-jump-to="prompts">Prompts</a>
+            <a href="#git" data-jump-to="git">Git</a>
+            <a href="#integration" data-jump-to="integration">Integration</a>
+            <a href="#troubleshooting" data-jump-to="troubleshooting">Troubleshooting</a>
+            <a href="#workflow" data-jump-to="workflow">Workflow</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <!-- Toast Notification -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
