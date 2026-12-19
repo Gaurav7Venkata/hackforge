@@ -1031,14 +1031,44 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
      STATE & SAFE STORAGE
      ------------------------------------------------------------------------ */
   const STORAGE_KEY = 'hackforge_checklist_state_v1';
+  const CUSTOM_PROMPTS_KEY = 'hackforge_custom_prompts_v1';
+  const TASKS_KEY = 'hackforge_tasks_v1';
+
+  const STARTER_TASKS = [
+    'Problem statement analysis',
+    'Requirement identification',
+    'Feature planning',
+    'UI development',
+    'Backend development',
+    'API integration',
+    'Testing and debugging',
+    'Final presentation preparation'
+  ];
+
+  const BUILDER_EXAMPLE = {
+    role: 'Senior full-stack engineer and cybersecurity mentor',
+    objective: 'Design a minimal REST API endpoint that analyzes a user-submitted URL for common phishing indicators and explains the reasoning in plain language.',
+    context: 'We are a 3-member CSE team building TrustLens under the Space Stone: Cybersecurity & Digital Trust theme. Frontend is HTML/CSS/JS and backend is Python FastAPI.',
+    requirements: '- Endpoint: POST /api/analyze accepting { "url": string }\n- Validate URL format and length (max 2,000 characters)\n- Run deterministic heuristic checks first before calling any AI API\n- Configure CORS using an ALLOWED_ORIGINS environment variable\n- Return structured JSON with risk_level, signals[], explanation, and disclaimer',
+    constraints: '- No paid dependencies or external databases\n- Never hardcode API keys or expose stack traces\n- Do not claim 100% detection accuracy\n- Keep the code modular and beginner-friendly',
+    output: 'Provide: (1) concise endpoint code, (2) example success and 400 error JSON responses, and (3) one curl command to test locally.'
+  };
+
   let checklistState = loadChecklistState();
+  let customPrompts = loadCustomPrompts();
+  let tasks = loadTasks();
   let placeholderValues = {};
   let activePromptCategory = 'All';
+  let promptLocalSearchQuery = '';
+  let activeTaskFilter = 'all';
   let activeMasterclassCategory = 'All';
   let activeTroubleCategory = 'All';
   let activeArchNode = 'frontend';
+  let generatedPromptText = '';
   let searchIndex = [];
   let searchFocusIdx = -1;
+  let pendingDeleteKey = null;
+  let pendingDeleteTimer = null;
 
   function loadChecklistState() {
     try {
@@ -1054,6 +1084,102 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
       localStorage.setItem(STORAGE_KEY, JSON.stringify(checklistState));
     } catch {
       // Ignore storage quota or sandbox errors cleanly
+    }
+  }
+
+  function makeId(prefix) {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function normalizeText(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function isValidPromptRecord(item) {
+    if (!item || typeof item !== 'object') return false;
+    const title = typeof item.title === 'string' ? item.title.trim() : '';
+    const category = typeof item.category === 'string' ? item.category.trim() : '';
+    const prompt = typeof item.prompt === 'string' ? item.prompt.trim() : '';
+    return Boolean(title && category && prompt);
+  }
+
+  function loadCustomPrompts() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_PROMPTS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter(isValidPromptRecord)
+        .map(item => ({
+          id: typeof item.id === 'string' && item.id.startsWith('cp-') ? item.id : makeId('cp'),
+          title: item.title.trim().slice(0, 120),
+          category: item.category.trim().slice(0, 40),
+          prompt: item.prompt.trim(),
+          createdAt: item.createdAt || new Date().toISOString(),
+          updatedAt: item.updatedAt || item.createdAt || new Date().toISOString()
+        }));
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCustomPrompts() {
+    try {
+      localStorage.setItem(CUSTOM_PROMPTS_KEY, JSON.stringify(customPrompts));
+      return true;
+    } catch {
+      showToast('Could not save prompts — localStorage unavailable', true);
+      return false;
+    }
+  }
+
+  function createStarterTasks() {
+    const now = new Date().toISOString();
+    return STARTER_TASKS.map((title, idx) => ({
+      id: `task-starter-${idx + 1}`,
+      title,
+      owner: '',
+      notes: '',
+      completed: false,
+      createdAt: now,
+      updatedAt: now
+    }));
+  }
+
+  function loadTasks() {
+    try {
+      const raw = localStorage.getItem(TASKS_KEY);
+      if (raw === null) {
+        const defaults = createStarterTasks();
+        localStorage.setItem(TASKS_KEY, JSON.stringify(defaults));
+        return defaults;
+      }
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return createStarterTasks();
+      return parsed
+        .filter(t => t && typeof t === 'object' && typeof t.title === 'string' && t.title.trim())
+        .map(t => ({
+          id: typeof t.id === 'string' && t.id ? t.id : makeId('task'),
+          title: t.title.trim().slice(0, 120),
+          owner: typeof t.owner === 'string' ? t.owner.trim().slice(0, 30) : '',
+          notes: typeof t.notes === 'string' ? t.notes.trim().slice(0, 240) : '',
+          completed: Boolean(t.completed),
+          createdAt: t.createdAt || new Date().toISOString(),
+          updatedAt: t.updatedAt || t.createdAt || new Date().toISOString()
+        }));
+    } catch {
+      return createStarterTasks();
+    }
+  }
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+      return true;
+    } catch {
+      showToast('Could not save tasks — localStorage unavailable', true);
+      return false;
     }
   }
 
@@ -1169,8 +1295,11 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
 
     // If jumping to a filtered-out item, reset that section's filter to All
     if (itemId) {
-      if (itemId.startsWith('prompt-') && activePromptCategory !== 'All') {
+      if ((itemId.startsWith('prompt-') || itemId.startsWith('cp-')) && (activePromptCategory !== 'All' || promptLocalSearchQuery)) {
         activePromptCategory = 'All';
+        promptLocalSearchQuery = '';
+        const localInput = document.getElementById('promptLocalSearch');
+        if (localInput) localInput.value = '';
         renderPromptFilters();
         renderPrompts();
       } else if (itemId.startsWith('mc-') && activeMasterclassCategory !== 'All') {
@@ -1296,48 +1425,124 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
     document.getElementById('readinessBarTrack').setAttribute('aria-valuenow', String(pct));
   }
 
-  /* AI Prompts */
+  /* AI Prompts (Predefined + Custom Prompt Manager) */
+  function getAllPromptEntries() {
+    const builtIn = DATA.prompts.map((p, idx) => ({
+      id: p.id,
+      title: p.name.replace(/^\d+\.\s*/, ''),
+      category: p.category,
+      purpose: p.purpose,
+      when: p.when,
+      prompt: p.prompt,
+      isCustom: false,
+      orderLabel: `#${String(idx + 1).padStart(2, '0')}`
+    }));
+
+    const custom = customPrompts.map((cp, idx) => ({
+      id: cp.id,
+      title: cp.title,
+      category: cp.category,
+      purpose: 'Custom prompt saved locally in this browser.',
+      when: '',
+      prompt: cp.prompt,
+      isCustom: true,
+      orderLabel: `C${String(idx + 1).padStart(2, '0')}`
+    }));
+
+    return [...custom, ...builtIn];
+  }
+
+  function updatePromptCountBadge() {
+    const total = DATA.prompts.length + customPrompts.length;
+    const badge = document.getElementById('navCountPrompts');
+    if (badge) badge.textContent = total;
+  }
+
+  function renderPromptCategorySuggestions() {
+    const dl = document.getElementById('promptCategorySuggestions');
+    if (!dl) return;
+    const cats = [...new Set([...DATA.prompts.map(p => p.category), ...customPrompts.map(p => p.category)])];
+    dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+  }
+
   function renderPromptFilters() {
-    const cats = ['All', ...new Set(DATA.prompts.map(p => p.category))];
+    const cats = ['All'];
+    if (customPrompts.length) cats.push('Custom');
+    const uniqueCats = [...new Set([...DATA.prompts.map(p => p.category), ...customPrompts.map(p => p.category)])];
+    cats.push(...uniqueCats);
+
+    if (!cats.includes(activePromptCategory)) {
+      activePromptCategory = 'All';
+    }
+
     const el = document.getElementById('promptFilters');
     el.innerHTML = cats.map(c => `
       <button type="button" class="filter-pill ${c === activePromptCategory ? 'active' : ''}" role="tab" aria-selected="${c === activePromptCategory}" data-prompt-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>
     `).join('');
+    renderPromptCategorySuggestions();
   }
 
   function renderPrompts() {
     const openIds = new Set([...document.querySelectorAll('#promptsContainer .prompt-card.open')].map(el => el.id));
-    const list = activePromptCategory === 'All'
-      ? DATA.prompts
-      : DATA.prompts.filter(p => p.category === activePromptCategory);
+    const allEntries = getAllPromptEntries();
+    const q = promptLocalSearchQuery.trim().toLowerCase();
 
-    document.getElementById('promptsContainer').innerHTML = list.map((p, idx) => {
-      const isOpen = openIds.size ? openIds.has(p.id) : idx < 2;
-      // Categories are neutral: colour is reserved for meaning (severity, warnings).
-      const badgeMap = {};
+    const list = allEntries.filter(p => {
+      if (activePromptCategory === 'Custom' && !p.isCustom) return false;
+      if (activePromptCategory !== 'All' && activePromptCategory !== 'Custom' && p.category !== activePromptCategory) return false;
+      if (q) {
+        const hay = `${p.title} ${p.category} ${p.purpose} ${p.when} ${p.prompt}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const summary = document.getElementById('promptsCountSummary');
+    if (summary) {
+      summary.textContent = `${list.length} of ${allEntries.length} prompt${allEntries.length === 1 ? '' : 's'}${customPrompts.length ? ` (${customPrompts.length} custom)` : ''}`;
+    }
+
+    const container = document.getElementById('promptsContainer');
+    if (!list.length) {
+      container.innerHTML = `<div class="prompts-empty">No prompts match your current search or filter. Try clearing the search box or switching back to <strong>All</strong>.</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map((p, idx) => {
+      const isOpen = openIds.size ? openIds.has(p.id) : (p.isCustom || idx < 2);
+      const isConfirmingDel = pendingDeleteKey === `prompt:${p.id}`;
       return `
-        <article class="prompt-card ${isOpen ? 'open' : ''}" id="${p.id}">
+        <article class="prompt-card ${isOpen ? 'open' : ''}" id="${escapeHtml(p.id)}">
           <div class="prompt-head">
             <div class="prompt-meta-row">
-              <span class="badge ${badgeMap[p.category] || 'badge-neutral'}">${escapeHtml(p.category)}</span>
-              <span class="prompt-index">#${String(DATA.prompts.indexOf(p) + 1).padStart(2, '0')}</span>
+              <div class="prompt-badges-left">
+                <span class="badge badge-neutral">${escapeHtml(p.category)}</span>
+                ${p.isCustom ? '<span class="badge badge-custom">Custom</span>' : ''}
+              </div>
+              <span class="prompt-index">${escapeHtml(p.orderLabel)}</span>
             </div>
-            <h3 class="prompt-title">${escapeHtml(p.name.replace(/^\d+\.\s*/, ''))}</h3>
+            <h3 class="prompt-title">${escapeHtml(p.title)}</h3>
             <p class="prompt-desc">${escapeHtml(p.purpose)}</p>
-            <div class="prompt-when"><strong>When to use:</strong> ${escapeHtml(p.when)}</div>
+            ${p.when ? `<div class="prompt-when"><strong>When to use:</strong> ${escapeHtml(p.when)}</div>` : ''}
           </div>
           <div class="prompt-actions-row">
-            <button type="button" class="prompt-toggle" aria-expanded="${isOpen}" data-toggle-prompt="${p.id}">
+            <button type="button" class="prompt-toggle" aria-expanded="${isOpen}" data-toggle-prompt="${escapeHtml(p.id)}">
               ${ICONS.chevronSm}
               <span>${isOpen ? 'Hide Prompt' : 'View Prompt'}</span>
             </button>
-            <button type="button" class="btn-copy" data-copy-prompt="${p.id}">
-              ${ICONS.copy}
-              <span>Copy Prompt</span>
-            </button>
+            <div class="prompt-card-actions-group">
+              ${p.isCustom ? `
+                <button type="button" class="btn-mini" data-edit-prompt="${escapeHtml(p.id)}">Edit</button>
+                <button type="button" class="btn-mini btn-danger-ghost ${isConfirmingDel ? 'confirming' : ''}" data-delete-prompt="${escapeHtml(p.id)}">${isConfirmingDel ? 'Confirm?' : 'Delete'}</button>
+              ` : ''}
+              <button type="button" class="btn-copy" data-copy-prompt="${escapeHtml(p.id)}">
+                ${ICONS.copy}
+                <span>Copy Prompt</span>
+              </button>
+            </div>
           </div>
           <div class="prompt-body">
-            <pre class="prompt-pre" data-prompt-preview="${p.id}">${highlightPlaceholdersHtml(p.prompt)}</pre>
+            <pre class="prompt-pre" data-prompt-preview="${escapeHtml(p.id)}">${highlightPlaceholdersHtml(p.prompt)}</pre>
           </div>
         </article>
       `;
@@ -1345,10 +1550,333 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
   }
 
   function refreshPromptPreviews() {
-    DATA.prompts.forEach(p => {
+    getAllPromptEntries().forEach(p => {
       const pre = document.querySelector(`[data-prompt-preview="${p.id}"]`);
       if (pre) pre.innerHTML = highlightPlaceholdersHtml(p.prompt);
     });
+  }
+
+  function setCustomPromptFeedback(message, tone = 'ok') {
+    const el = document.getElementById('customPromptFeedback');
+    if (!el) return;
+    if (!message) {
+      el.hidden = true;
+      el.textContent = '';
+      el.className = 'manager-feedback';
+      return;
+    }
+    el.hidden = false;
+    el.textContent = message;
+    el.className = `manager-feedback is-${tone}`;
+  }
+
+  function openCustomPromptForm(promptObj = null) {
+    const wrap = document.getElementById('customPromptFormWrap');
+    const btn = document.getElementById('toggleCustomPromptFormBtn');
+    const err = document.getElementById('cpFormError');
+    err.hidden = true;
+    err.textContent = '';
+    wrap.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.textContent = 'Close Form';
+
+    if (promptObj) {
+      document.getElementById('cpEditId').value = promptObj.id;
+      document.getElementById('cpTitle').value = promptObj.title;
+      document.getElementById('cpCategory').value = promptObj.category;
+      document.getElementById('cpText').value = promptObj.prompt;
+      document.getElementById('cpSubmitBtn').textContent = 'Update Prompt';
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      document.getElementById('cpEditId').value = '';
+      document.getElementById('cpTitle').value = '';
+      document.getElementById('cpCategory').value = '';
+      document.getElementById('cpText').value = '';
+      document.getElementById('cpSubmitBtn').textContent = 'Save Prompt';
+    }
+    document.getElementById('cpTitle').focus();
+  }
+
+  function closeCustomPromptForm() {
+    const wrap = document.getElementById('customPromptFormWrap');
+    const btn = document.getElementById('toggleCustomPromptFormBtn');
+    wrap.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    btn.textContent = '+ Add Prompt';
+    document.getElementById('cpEditId').value = '';
+    document.getElementById('cpFormError').hidden = true;
+  }
+
+  function isDuplicatePrompt(title, promptText, ignoreId = null) {
+    const normTitle = normalizeText(title);
+    const normBody = normalizeText(promptText);
+    const existing = [
+      ...DATA.prompts.map(p => ({ id: p.id, title: p.name.replace(/^\d+\.\s*/, ''), prompt: p.prompt })),
+      ...customPrompts.map(cp => ({ id: cp.id, title: cp.title, prompt: cp.prompt }))
+    ];
+    return existing.some(item => {
+      if (ignoreId && item.id === ignoreId) return false;
+      return normalizeText(item.title) === normTitle && normalizeText(item.prompt) === normBody;
+    });
+  }
+
+  function exportCustomPrompts() {
+    if (!customPrompts.length) {
+      setCustomPromptFeedback('No custom prompts to export yet. Add a custom prompt first.', 'warn');
+      showToast('No custom prompts to export', true);
+      return;
+    }
+    const payload = {
+      app: 'HackForge',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      prompts: customPrompts.map(p => ({
+        title: p.title,
+        category: p.category,
+        prompt: p.prompt,
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt
+      }))
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'hackforge-custom-prompts.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setCustomPromptFeedback(`Exported ${customPrompts.length} custom prompt${customPrompts.length === 1 ? '' : 's'} as hackforge-custom-prompts.json.`, 'ok');
+    showToast('Custom prompts exported');
+  }
+
+  function importCustomPromptsFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let parsed;
+      try {
+        parsed = JSON.parse(String(reader.result || ''));
+      } catch {
+        setCustomPromptFeedback('Import failed: the selected file is not valid JSON.', 'error');
+        showToast('Invalid JSON file', true);
+        return;
+      }
+
+      const list = Array.isArray(parsed)
+        ? parsed
+        : (parsed && typeof parsed === 'object' && Array.isArray(parsed.prompts) ? parsed.prompts : null);
+
+      if (!list) {
+        setCustomPromptFeedback('Import failed: JSON must be an array of prompts or an object with a "prompts" array.', 'error');
+        showToast('Unsupported JSON format', true);
+        return;
+      }
+
+      let added = 0;
+      let duplicates = 0;
+      let invalid = 0;
+      const seenKeys = new Set([
+        ...DATA.prompts.map(p => `${normalizeText(p.name.replace(/^\d+\.\s*/, ''))}||${normalizeText(p.prompt)}`),
+        ...customPrompts.map(cp => `${normalizeText(cp.title)}||${normalizeText(cp.prompt)}`)
+      ]);
+
+      const now = new Date().toISOString();
+      list.forEach(item => {
+        if (!isValidPromptRecord(item)) {
+          invalid += 1;
+          return;
+        }
+        const title = item.title.trim().slice(0, 120);
+        const category = item.category.trim().slice(0, 40);
+        const prompt = item.prompt.trim();
+        const key = `${normalizeText(title)}||${normalizeText(prompt)}`;
+        if (seenKeys.has(key)) {
+          duplicates += 1;
+          return;
+        }
+        seenKeys.add(key);
+        customPrompts.unshift({
+          id: makeId('cp'),
+          title,
+          category,
+          prompt,
+          createdAt: item.createdAt || now,
+          updatedAt: now
+        });
+        added += 1;
+      });
+
+      if (added > 0) {
+        saveCustomPrompts();
+        updatePromptCountBadge();
+        renderPromptFilters();
+        renderPrompts();
+        buildSearchIndex();
+      }
+
+      const parts = [`Imported ${added}`];
+      if (duplicates) parts.push(`skipped ${duplicates} duplicate${duplicates === 1 ? '' : 's'}`);
+      if (invalid) parts.push(`skipped ${invalid} invalid`);
+      const tone = added > 0 ? 'ok' : (duplicates || invalid ? 'warn' : 'ok');
+      setCustomPromptFeedback(`${parts.join(', ')}.`, tone);
+      showToast(added > 0 ? `Imported ${added} prompt${added === 1 ? '' : 's'}` : 'No new prompts imported', added === 0);
+    };
+    reader.onerror = () => {
+      setCustomPromptFeedback('Import failed: could not read the selected file.', 'error');
+      showToast('Could not read file', true);
+    };
+    reader.readAsText(file);
+  }
+
+  /* AI Prompt Builder (pure local JS formatting — no AI call) */
+  function buildStructuredPrompt() {
+    const role = document.getElementById('pbRole').value.trim();
+    const objective = document.getElementById('pbObjective').value.trim();
+    const context = document.getElementById('pbContext').value.trim();
+    const requirements = document.getElementById('pbRequirements').value.trim();
+    const constraints = document.getElementById('pbConstraints').value.trim();
+    const output = document.getElementById('pbOutput').value.trim();
+
+    const err = document.getElementById('pbError');
+    if (!role && !objective && !context && !requirements && !constraints && !output) {
+      err.hidden = false;
+      err.textContent = 'Enter at least one field (such as Objective) or click "Load Example".';
+      return;
+    }
+    err.hidden = true;
+    err.textContent = '';
+
+    const sections = [];
+    if (role) sections.push(`# Role\nAct as a ${role}.`);
+    if (objective) sections.push(`# Objective\n${objective}`);
+    if (context) sections.push(`# Project Context\n${context}`);
+    if (requirements) sections.push(`# Technical Requirements\n${requirements}`);
+    if (constraints) sections.push(`# Constraints\n${constraints}`);
+    if (output) sections.push(`# Expected Output\n${output}`);
+
+    generatedPromptText = sections.join('\n\n');
+    const preview = document.getElementById('pbOutputPreview');
+    preview.textContent = generatedPromptText;
+    preview.classList.add('is-ready');
+    document.getElementById('pbCharCount').textContent = `${generatedPromptText.length} chars`;
+    document.getElementById('pbCopyBtn').disabled = false;
+    showToast('Structured prompt generated');
+  }
+
+  function loadBuilderExample() {
+    document.getElementById('pbRole').value = BUILDER_EXAMPLE.role;
+    document.getElementById('pbObjective').value = BUILDER_EXAMPLE.objective;
+    document.getElementById('pbContext').value = BUILDER_EXAMPLE.context;
+    document.getElementById('pbRequirements').value = BUILDER_EXAMPLE.requirements;
+    document.getElementById('pbConstraints').value = BUILDER_EXAMPLE.constraints;
+    document.getElementById('pbOutput').value = BUILDER_EXAMPLE.output;
+    buildStructuredPrompt();
+  }
+
+  function clearBuilder() {
+    ['pbRole', 'pbObjective', 'pbContext', 'pbRequirements', 'pbConstraints', 'pbOutput'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    generatedPromptText = '';
+    const preview = document.getElementById('pbOutputPreview');
+    preview.textContent = 'Fill in the fields on the left and click "Generate Prompt" — or click "Load Example" to inspect a starter template.';
+    preview.classList.remove('is-ready');
+    document.getElementById('pbCharCount').textContent = '0 chars';
+    document.getElementById('pbCopyBtn').disabled = true;
+    const err = document.getElementById('pbError');
+    err.hidden = true;
+    err.textContent = '';
+  }
+
+  /* Hackathon Task Tracker */
+  function updateTaskProgress() {
+    const total = tasks.length;
+    const done = tasks.filter(t => t.completed).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById('taskDoneCount').textContent = done;
+    document.getElementById('taskTotalCount').textContent = total;
+    document.getElementById('taskPercent').textContent = `${pct}%`;
+    document.getElementById('taskProgressFill').style.width = `${pct}%`;
+    document.getElementById('taskProgressTrack').setAttribute('aria-valuenow', String(pct));
+    const navBadge = document.getElementById('navCountTasks');
+    if (navBadge) navBadge.textContent = `${done}/${total}`;
+  }
+
+  function renderTasks() {
+    updateTaskProgress();
+    const listEl = document.getElementById('taskList');
+    const filtered = tasks.filter(t => {
+      if (activeTaskFilter === 'active') return !t.completed;
+      if (activeTaskFilter === 'completed') return t.completed;
+      return true;
+    });
+
+    const summary = document.getElementById('taskShowingSummary');
+    if (summary) {
+      summary.textContent = `Showing ${filtered.length} of ${tasks.length} task${tasks.length === 1 ? '' : 's'}`;
+    }
+
+    if (!filtered.length) {
+      const msg = tasks.length === 0
+        ? 'No tasks yet. Add your first task above or click "Restore Defaults".'
+        : `No ${activeTaskFilter} tasks right now.`;
+      listEl.innerHTML = `<li class="task-empty">${msg}</li>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(t => {
+      const isConfirmingDel = pendingDeleteKey === `task:${t.id}`;
+      return `
+        <li class="task-item ${t.completed ? 'done' : ''}" id="${escapeHtml(t.id)}">
+          <label class="task-item-main">
+            <input type="checkbox" data-task-toggle="${escapeHtml(t.id)}" ${t.completed ? 'checked' : ''} />
+            <span class="task-item-body">
+              <span class="task-item-title-row">
+                <span class="task-item-title">${escapeHtml(t.title)}</span>
+                ${t.owner ? `<span class="badge badge-neutral">${escapeHtml(t.owner)}</span>` : ''}
+              </span>
+              ${t.notes ? `<span class="task-item-notes">${escapeHtml(t.notes)}</span>` : ''}
+            </span>
+          </label>
+          <div class="task-item-actions">
+            <button type="button" class="btn-mini" data-edit-task="${escapeHtml(t.id)}">Edit</button>
+            <button type="button" class="btn-mini btn-danger-ghost ${isConfirmingDel ? 'confirming' : ''}" data-delete-task="${escapeHtml(t.id)}">${isConfirmingDel ? 'Confirm?' : 'Delete'}</button>
+          </div>
+        </li>
+      `;
+    }).join('');
+  }
+
+  function resetTaskForm() {
+    document.getElementById('taskEditId').value = '';
+    document.getElementById('taskTitle').value = '';
+    document.getElementById('taskOwner').value = '';
+    document.getElementById('taskNotes').value = '';
+    document.getElementById('taskFormHeading').textContent = 'Add a Task';
+    document.getElementById('taskSubmitBtn').textContent = 'Add Task';
+    document.getElementById('taskCancelBtn').hidden = true;
+    const err = document.getElementById('taskFormError');
+    err.hidden = true;
+    err.textContent = '';
+  }
+
+  function setPendingDelete(key) {
+    pendingDeleteKey = key;
+    clearTimeout(pendingDeleteTimer);
+    pendingDeleteTimer = setTimeout(() => {
+      pendingDeleteKey = null;
+      renderPrompts();
+      renderTasks();
+      const resetBtn = document.getElementById('resetTasksBtn');
+      if (resetBtn && resetBtn.dataset.confirming) {
+        delete resetBtn.dataset.confirming;
+        resetBtn.classList.remove('confirming');
+        resetBtn.textContent = 'Restore Defaults';
+      }
+    }, 3500);
   }
 
   /* Git & GitHub Guide */
@@ -1612,8 +2140,20 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
       { section: 'home', sectionLabel: 'Home Dashboard', title: 'Preparation Roadmap', text: DATA.roadmap.map(r => r.title + ' ' + r.sub).join(' ') },
       { section: 'home', sectionLabel: 'Home Dashboard', title: 'Core Engineering Principles', text: DATA.principles.map(p => p.title + ' ' + p.desc).join(' ') },
       { section: 'integration', sectionLabel: 'Code Integration', title: 'Interactive Data-Flow Diagram & API Contracts', text: 'frontend backend ai module storage POST /api/analyze GET /api/health request response JSON ownership matrix' },
-      { section: 'workflow', sectionLabel: 'Team Workflow', title: '3-Day Execution Strategy & Checkpoints', text: DATA.timeline.map(t => t.hours + ' ' + t.phase + ' ' + t.desc).join(' ') + ' standup cadence parallel development' }
+      { section: 'workflow', sectionLabel: 'Team Workflow', title: '3-Day Execution Strategy & Checkpoints', text: DATA.timeline.map(t => t.hours + ' ' + t.phase + ' ' + t.desc).join(' ') + ' standup cadence parallel development' },
+      { section: 'prompt-builder', sectionLabel: 'Prompt Builder', title: 'AI Prompt Builder', text: 'role objective project context technical requirements constraints expected output generate structured prompt template' },
+      { section: 'tasks', sectionLabel: 'Task Tracker', title: 'Hackathon Task Tracker', text: tasks.map(t => `${t.title} ${t.owner} ${t.notes}`).join(' ') }
     ];
+
+    customPrompts.forEach(cp => {
+      searchIndex.push({
+        section: 'prompts',
+        itemId: cp.id,
+        sectionLabel: 'Custom Prompt',
+        title: cp.title,
+        text: `${cp.category} custom ${cp.prompt}`
+      });
+    });
 
     DATA.prompts.forEach(p => {
       searchIndex.push({
@@ -1819,9 +2359,93 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
         } else if (copyBtn.dataset.copyText) {
           copyToClipboard(copyBtn.dataset.copyText, copyBtn);
         } else if (copyBtn.dataset.copyPrompt) {
-          const promptObj = DATA.prompts.find(p => p.id === copyBtn.dataset.copyPrompt);
+          const allPrompts = getAllPromptEntries();
+          const promptObj = allPrompts.find(p => p.id === copyBtn.dataset.copyPrompt);
           if (promptObj) copyToClipboard(applyPlaceholders(promptObj.prompt), copyBtn);
         }
+        return;
+      }
+
+      // Custom prompt edit / delete
+      const editPromptBtn = event.target.closest('[data-edit-prompt]');
+      if (editPromptBtn) {
+        const cp = customPrompts.find(p => p.id === editPromptBtn.dataset.editPrompt);
+        if (cp) openCustomPromptForm(cp);
+        return;
+      }
+
+      const deletePromptBtn = event.target.closest('[data-delete-prompt]');
+      if (deletePromptBtn) {
+        const id = deletePromptBtn.dataset.deletePrompt;
+        const key = `prompt:${id}`;
+        if (pendingDeleteKey !== key) {
+          setPendingDelete(key);
+          renderPrompts();
+          return;
+        }
+        pendingDeleteKey = null;
+        clearTimeout(pendingDeleteTimer);
+        customPrompts = customPrompts.filter(p => p.id !== id);
+        saveCustomPrompts();
+        updatePromptCountBadge();
+        renderPromptFilters();
+        renderPrompts();
+        buildSearchIndex();
+        if (document.getElementById('cpEditId').value === id) closeCustomPromptForm();
+        setCustomPromptFeedback('Custom prompt deleted.', 'ok');
+        showToast('Custom prompt deleted');
+        return;
+      }
+
+      // Task filter pills
+      const taskFilterBtn = event.target.closest('[data-task-filter]');
+      if (taskFilterBtn) {
+        activeTaskFilter = taskFilterBtn.dataset.taskFilter;
+        document.querySelectorAll('[data-task-filter]').forEach(btn => {
+          const active = btn === taskFilterBtn;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        renderTasks();
+        return;
+      }
+
+      // Task edit / delete
+      const editTaskBtn = event.target.closest('[data-edit-task]');
+      if (editTaskBtn) {
+        const task = tasks.find(t => t.id === editTaskBtn.dataset.editTask);
+        if (task) {
+          document.getElementById('taskEditId').value = task.id;
+          document.getElementById('taskTitle').value = task.title;
+          document.getElementById('taskOwner').value = task.owner || '';
+          document.getElementById('taskNotes').value = task.notes || '';
+          document.getElementById('taskFormHeading').textContent = 'Edit Task';
+          document.getElementById('taskSubmitBtn').textContent = 'Save Changes';
+          document.getElementById('taskCancelBtn').hidden = false;
+          document.getElementById('taskFormError').hidden = true;
+          document.getElementById('taskTitle').focus();
+          document.getElementById('taskForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      const deleteTaskBtn = event.target.closest('[data-delete-task]');
+      if (deleteTaskBtn) {
+        const id = deleteTaskBtn.dataset.deleteTask;
+        const key = `task:${id}`;
+        if (pendingDeleteKey !== key) {
+          setPendingDelete(key);
+          renderTasks();
+          return;
+        }
+        pendingDeleteKey = null;
+        clearTimeout(pendingDeleteTimer);
+        tasks = tasks.filter(t => t.id !== id);
+        saveTasks();
+        renderTasks();
+        buildSearchIndex();
+        if (document.getElementById('taskEditId').value === id) resetTaskForm();
+        showToast('Task deleted');
         return;
       }
 
@@ -1886,8 +2510,20 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
       }
     });
 
-    // Checklists persistence
+    // Checklists persistence & Task completion toggle
     document.addEventListener('change', event => {
+      const taskCb = event.target.closest('input[data-task-toggle]');
+      if (taskCb) {
+        const task = tasks.find(t => t.id === taskCb.dataset.taskToggle);
+        if (task) {
+          task.completed = taskCb.checked;
+          task.updatedAt = new Date().toISOString();
+          saveTasks();
+          renderTasks();
+        }
+        return;
+      }
+
       const cb = event.target.closest('input[data-check-id]');
       if (!cb) return;
       checklistState[cb.dataset.checkId] = cb.checked;
@@ -1960,7 +2596,7 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
     // Global shortcuts: Ctrl+K / Cmd+K / "/" and Escape
     document.addEventListener('keydown', e => {
       const tag = document.activeElement?.tagName;
-      const inField = tag === 'INPUT' || tag === 'TEXTAREA';
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         searchInput.focus();
@@ -2042,6 +2678,169 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
     document.getElementById('resetIntegrationBtn').addEventListener('click', () => resetGroup(DATA.integrationChecklist, 'integrationChecklist', 'Integration checklist'));
     document.getElementById('resetCheckpointsBtn').addEventListener('click', () => resetGroup(DATA.checkpoints, 'checkpointsList', 'Checkpoints'));
 
+    // Custom Prompt Manager controls
+    document.getElementById('toggleCustomPromptFormBtn').addEventListener('click', () => {
+      const wrap = document.getElementById('customPromptFormWrap');
+      if (wrap.hidden) openCustomPromptForm();
+      else closeCustomPromptForm();
+    });
+    document.getElementById('cpCancelBtn').addEventListener('click', closeCustomPromptForm);
+
+    document.getElementById('customPromptForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('cpEditId').value.trim();
+      const title = document.getElementById('cpTitle').value.trim();
+      const category = document.getElementById('cpCategory').value.trim();
+      const prompt = document.getElementById('cpText').value.trim();
+      const err = document.getElementById('cpFormError');
+
+      if (!title || !category || !prompt) {
+        err.hidden = false;
+        err.textContent = 'Please fill in Title, Category, and Prompt Text.';
+        return;
+      }
+      if (isDuplicatePrompt(title, prompt, editId || null)) {
+        err.hidden = false;
+        err.textContent = 'A prompt with this exact title and text already exists.';
+        return;
+      }
+      err.hidden = true;
+      err.textContent = '';
+
+      const now = new Date().toISOString();
+      if (editId) {
+        const target = customPrompts.find(p => p.id === editId);
+        if (target) {
+          target.title = title.slice(0, 120);
+          target.category = category.slice(0, 40);
+          target.prompt = prompt;
+          target.updatedAt = now;
+        }
+        saveCustomPrompts();
+        setCustomPromptFeedback(`Updated "${title}".`, 'ok');
+        showToast('Custom prompt updated');
+      } else {
+        customPrompts.unshift({
+          id: makeId('cp'),
+          title: title.slice(0, 120),
+          category: category.slice(0, 40),
+          prompt,
+          createdAt: now,
+          updatedAt: now
+        });
+        saveCustomPrompts();
+        setCustomPromptFeedback(`Saved "${title}" locally in this browser.`, 'ok');
+        showToast('Custom prompt saved');
+      }
+
+      updatePromptCountBadge();
+      renderPromptFilters();
+      renderPrompts();
+      buildSearchIndex();
+      closeCustomPromptForm();
+    });
+
+    document.getElementById('promptLocalSearch').addEventListener('input', e => {
+      promptLocalSearchQuery = e.target.value;
+      renderPrompts();
+    });
+
+    document.getElementById('exportPromptsBtn').addEventListener('click', exportCustomPrompts);
+    const importFileInput = document.getElementById('importPromptsFile');
+    document.getElementById('importPromptsBtn').addEventListener('click', () => {
+      importFileInput.value = '';
+      importFileInput.click();
+    });
+    importFileInput.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importCustomPromptsFile(file);
+    });
+
+    // AI Prompt Builder controls
+    document.getElementById('promptBuilderForm').addEventListener('submit', e => {
+      e.preventDefault();
+      buildStructuredPrompt();
+    });
+    document.getElementById('pbLoadExampleBtn').addEventListener('click', loadBuilderExample);
+    document.getElementById('pbClearBtn').addEventListener('click', () => {
+      clearBuilder();
+      showToast('Prompt builder cleared');
+    });
+    document.getElementById('pbCopyBtn').addEventListener('click', e => {
+      if (generatedPromptText) copyToClipboard(generatedPromptText, e.currentTarget);
+    });
+
+    // Hackathon Task Tracker controls
+    document.getElementById('taskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('taskEditId').value.trim();
+      const title = document.getElementById('taskTitle').value.trim();
+      const owner = document.getElementById('taskOwner').value.trim();
+      const notes = document.getElementById('taskNotes').value.trim();
+      const err = document.getElementById('taskFormError');
+
+      if (!title) {
+        err.hidden = false;
+        err.textContent = 'Please enter a task title.';
+        return;
+      }
+      err.hidden = true;
+      err.textContent = '';
+
+      const now = new Date().toISOString();
+      if (editId) {
+        const task = tasks.find(t => t.id === editId);
+        if (task) {
+          task.title = title.slice(0, 120);
+          task.owner = owner.slice(0, 30);
+          task.notes = notes.slice(0, 240);
+          task.updatedAt = now;
+        }
+        saveTasks();
+        showToast('Task updated');
+      } else {
+        tasks.push({
+          id: makeId('task'),
+          title: title.slice(0, 120),
+          owner: owner.slice(0, 30),
+          notes: notes.slice(0, 240),
+          completed: false,
+          createdAt: now,
+          updatedAt: now
+        });
+        saveTasks();
+        showToast('Task added');
+      }
+
+      resetTaskForm();
+      renderTasks();
+      buildSearchIndex();
+    });
+
+    document.getElementById('taskCancelBtn').addEventListener('click', resetTaskForm);
+
+    document.getElementById('resetTasksBtn').addEventListener('click', e => {
+      const btn = e.currentTarget;
+      if (!btn.dataset.confirming) {
+        btn.dataset.confirming = '1';
+        btn.classList.add('confirming');
+        btn.textContent = 'Confirm Reset?';
+        setPendingDelete('reset-tasks');
+        return;
+      }
+      delete btn.dataset.confirming;
+      btn.classList.remove('confirming');
+      btn.textContent = 'Restore Defaults';
+      pendingDeleteKey = null;
+      clearTimeout(pendingDeleteTimer);
+      tasks = createStarterTasks();
+      saveTasks();
+      resetTaskForm();
+      renderTasks();
+      buildSearchIndex();
+      showToast('Starter tasks restored');
+    });
+
     // Back to top
     document.getElementById('backToTop').addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2052,7 +2851,7 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
      INITIALIZE
      ------------------------------------------------------------------------ */
   function init() {
-    document.getElementById('navCountPrompts').textContent = DATA.prompts.length;
+    updatePromptCountBadge();
     document.getElementById('navCountGit').textContent = DATA.gitTopics.length;
     document.getElementById('navCountMasterclass').textContent = DATA.masterclass.length;
     document.getElementById('navCountTroubleshooting').textContent = DATA.troubleshooting.length;
@@ -2067,6 +2866,7 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
     renderTroubleFilters();
     renderTroubleshooting();
     renderWorkflow();
+    renderTasks();
     buildSearchIndex();
     bindEvents();
     setupScrollSpy();

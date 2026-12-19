@@ -55,6 +55,10 @@
           <span>AI Prompt Library</span>
           <span class="nav-count" id="navCountPrompts">14</span>
         </a>
+        <a href="#prompt-builder" class="nav-link" data-nav-link="prompt-builder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16V8l5-4 5 4v8"/><path d="M10 12h4"/></svg>
+          <span>AI Prompt Builder</span>
+        </a>
         <a href="#git" class="nav-link" data-nav-link="git">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6M18 9a6 6 0 0 1-6 6H9"/></svg>
           <span>Git &amp; GitHub Guide</span>
@@ -77,6 +81,11 @@
         <a href="#workflow" class="nav-link" data-nav-link="workflow">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Team Workflow</span>
+        </a>
+        <a href="#tasks" class="nav-link" data-nav-link="tasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Task Tracker</span>
+          <span class="nav-count" id="navCountTasks">0/8</span>
         </a>
       </nav>
 
@@ -294,16 +303,144 @@
             </div>
           </div>
 
-          <!-- Filter & Expand Controls -->
-          <div class="toolbar">
-            <div class="filter-pills" id="promptFilters" role="tablist" aria-label="Filter prompts by category"></div>
+          <!-- Custom Prompt Manager -->
+          <div class="panel manager-panel" id="customPromptManager">
+            <div class="filler-top">
+              <div>
+                <strong>Custom Prompt Manager</strong>
+                <span class="muted">Save your team's prompts locally in this browser. Predefined prompts stay untouched.</span>
+              </div>
+              <div class="filler-actions">
+                <button type="button" class="btn-mini btn-accent-outline" id="toggleCustomPromptFormBtn" aria-expanded="false" aria-controls="customPromptFormWrap">+ Add Prompt</button>
+                <button type="button" class="btn-mini" id="exportPromptsBtn">Export JSON</button>
+                <button type="button" class="btn-mini" id="importPromptsBtn">Import JSON</button>
+                <input type="file" id="importPromptsFile" accept=".json,application/json" hidden />
+              </div>
+            </div>
+            <div class="manager-feedback" id="customPromptFeedback" role="status" aria-live="polite" hidden></div>
+            <div class="manager-form-wrap" id="customPromptFormWrap" hidden>
+              <form id="customPromptForm" class="manager-form" novalidate>
+                <input type="hidden" id="cpEditId" value="" />
+                <div class="form-row-two">
+                  <label class="field">
+                    <span>Title *</span>
+                    <input type="text" id="cpTitle" maxlength="120" placeholder="e.g. API Security Review" required />
+                  </label>
+                  <label class="field">
+                    <span>Category *</span>
+                    <input type="text" id="cpCategory" list="promptCategorySuggestions" maxlength="40" placeholder="e.g. Security, Testing, Custom" required />
+                    <datalist id="promptCategorySuggestions"></datalist>
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Prompt Text *</span>
+                  <textarea id="cpText" rows="5" placeholder="Write your reusable prompt. You can include placeholders like [PROJECT NAME] or [ERROR MESSAGE]." required></textarea>
+                </label>
+                <div class="form-footer">
+                  <span class="form-error" id="cpFormError" role="alert" hidden></span>
+                  <div class="form-actions">
+                    <button type="button" class="btn-mini" id="cpCancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm" id="cpSubmitBtn">Save Prompt</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Filter, Local Search & Expand Controls -->
+          <div class="toolbar prompts-toolbar">
+            <div class="prompt-search-wrap">
+              <svg class="prompt-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="promptLocalSearch" class="prompt-search-input" placeholder="Filter prompts by title, category, or text..." aria-label="Filter prompt library" autocomplete="off" />
+            </div>
             <div class="toolbar-actions">
               <button type="button" class="btn-mini" id="promptsExpandAll">Expand All</button>
               <button type="button" class="btn-mini" id="promptsCollapseAll">Collapse All</button>
             </div>
           </div>
+          <div class="toolbar">
+            <div class="filter-pills" id="promptFilters" role="tablist" aria-label="Filter prompts by category"></div>
+            <span class="muted" id="promptsCountSummary">14 prompts</span>
+          </div>
 
           <div class="cards-grid prompts-grid" id="promptsContainer"></div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 2B: AI PROMPT BUILDER
+             ============================================================ -->
+        <section id="prompt-builder" class="doc-section" data-section-title="AI Prompt Builder">
+          <div class="section-header">
+            <div class="section-kicker">Tool · Prompt Engineering</div>
+            <h2>AI Prompt Builder</h2>
+            <p>Assemble a clean, structured prompt from six simple fields directly in your browser. Everything runs locally in JavaScript—no AI model is called.</p>
+          </div>
+
+          <div class="builder-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Prompt Inputs</h3>
+                  <p>Fill the fields you need. Blank optional fields are omitted automatically.</p>
+                </div>
+                <div class="filler-actions">
+                  <button type="button" class="btn-mini" id="pbLoadExampleBtn">Load Example</button>
+                  <button type="button" class="btn-mini" id="pbClearBtn">Clear</button>
+                </div>
+              </div>
+
+              <form id="promptBuilderForm" class="manager-form" novalidate>
+                <label class="field">
+                  <span>AI Role</span>
+                  <input type="text" id="pbRole" placeholder="e.g. Senior backend engineer and security reviewer" />
+                </label>
+                <label class="field">
+                  <span>Objective</span>
+                  <textarea id="pbObjective" rows="2" placeholder="e.g. Design a REST endpoint that validates a submitted URL and returns risk signals."></textarea>
+                </label>
+                <label class="field">
+                  <span>Project Context</span>
+                  <textarea id="pbContext" rows="2" placeholder="e.g. 3-member CSE team building TrustLens for Space Stone: Cybersecurity & Digital Trust."></textarea>
+                </label>
+                <label class="field">
+                  <span>Technical Requirements</span>
+                  <textarea id="pbRequirements" rows="3" placeholder="e.g. FastAPI endpoint POST /api/analyze, input validation, CORS from .env, JSON output."></textarea>
+                </label>
+                <label class="field">
+                  <span>Constraints</span>
+                  <textarea id="pbConstraints" rows="2" placeholder="e.g. No paid dependencies, no hardcoded API keys, handle timeouts safely."></textarea>
+                </label>
+                <label class="field">
+                  <span>Expected Output</span>
+                  <textarea id="pbOutput" rows="2" placeholder="e.g. Modular code snippet, error response format, and one curl test command."></textarea>
+                </label>
+                <div class="form-footer">
+                  <span class="form-error" id="pbError" role="alert" hidden></span>
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="pbGenerateBtn">Generate Prompt</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel builder-preview-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Generated Prompt Preview</h3>
+                  <p>Copy this structured output into your preferred AI tool. Always review AI responses before using them.</p>
+                </div>
+                <button type="button" class="btn-copy" id="pbCopyBtn" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre class="code-block builder-output" id="pbOutputPreview">Fill in the fields on the left and click "Generate Prompt" — or click "Load Example" to inspect a starter template.</pre>
+              <div class="builder-meta">
+                <span class="muted">Local formatter only · No network or AI API call</span>
+                <span class="muted mono" id="pbCharCount">0 chars</span>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- ============================================================
@@ -620,6 +757,88 @@
           <div class="timeline" id="timelineContainer"></div>
         </section>
 
+        <!-- ============================================================
+             SECTION 8: HACKATHON TASK TRACKER
+             ============================================================ -->
+        <section id="tasks" class="doc-section" data-section-title="Task Tracker">
+          <div class="section-header">
+            <div class="section-kicker">Tool · Execution Tracker</div>
+            <h2>Hackathon Task Tracker</h2>
+            <p>Track your sprint deliverables from problem analysis to final pitch. Add custom tasks, edit details, and monitor progress in real time.</p>
+          </div>
+
+          <div class="callout callout-info tracker-notice">
+            <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <div>
+              <strong>Local Storage Notice:</strong> Tasks are saved only in this browser under <code>hackforge_tasks_v1</code>. <code>localStorage</code> does <strong>not</strong> sync tasks automatically between different teammates, browsers, or devices.
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="task-progress-head">
+              <div>
+                <h3>Completion Progress</h3>
+                <p><span id="taskDoneCount">0</span> of <span id="taskTotalCount">8</span> tasks completed</p>
+              </div>
+              <strong class="mono task-pct" id="taskPercent">0%</strong>
+            </div>
+            <div class="readiness-bar task-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="taskProgressTrack">
+              <div class="readiness-fill" id="taskProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="panel mt-lg">
+            <div class="panel-header">
+              <div>
+                <h3 id="taskFormHeading">Add a Task</h3>
+                <p>Keep tasks short, concrete, and easy to verify.</p>
+              </div>
+              <button type="button" class="btn-mini" id="resetTasksBtn">Restore Defaults</button>
+            </div>
+            <form id="taskForm" class="manager-form" novalidate>
+              <input type="hidden" id="taskEditId" value="" />
+              <div class="task-form-grid">
+                <label class="field">
+                  <span>Task Title *</span>
+                  <input type="text" id="taskTitle" maxlength="120" placeholder="e.g. Set up CORS for deployed frontend" required />
+                </label>
+                <label class="field">
+                  <span>Owner (optional)</span>
+                  <select id="taskOwner" class="select-input">
+                    <option value="">Unassigned</option>
+                    <option value="Member A">Member A (Frontend)</option>
+                    <option value="Member B">Member B (Backend)</option>
+                    <option value="Member C">Member C (AI/Logic)</option>
+                    <option value="All Team">All Team</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                <span>Notes (optional)</span>
+                <input type="text" id="taskNotes" maxlength="240" placeholder="e.g. Confirm curl test passes before merging PR" />
+              </label>
+              <div class="form-footer">
+                <span class="form-error" id="taskFormError" role="alert" hidden></span>
+                <div class="form-actions">
+                  <button type="button" class="btn-mini" id="taskCancelBtn" hidden>Cancel</button>
+                  <button type="submit" class="btn btn-primary btn-sm" id="taskSubmitBtn">Add Task</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="toolbar mt-lg">
+            <div class="filter-pills" id="taskFilters" role="tablist" aria-label="Filter tasks by status">
+              <button type="button" class="filter-pill active" role="tab" aria-selected="true" data-task-filter="all">All</button>
+              <button type="button" class="filter-pill" role="tab" aria-selected="false" data-task-filter="active">Active</button>
+              <button type="button" class="filter-pill" role="tab" aria-selected="false" data-task-filter="completed">Completed</button>
+            </div>
+            <span class="muted" id="taskShowingSummary">Showing 8 tasks</span>
+          </div>
+
+          <ul class="task-list" id="taskList"></ul>
+        </section>
+
         <!-- Footer -->
         <footer class="site-footer">
           <div class="footer-brand">
@@ -629,10 +848,12 @@
           <div class="footer-links">
             <a href="#home" data-jump-to="home">Home</a>
             <a href="#prompts" data-jump-to="prompts">Prompts</a>
+            <a href="#prompt-builder" data-jump-to="prompt-builder">Builder</a>
             <a href="#git" data-jump-to="git">Git</a>
             <a href="#integration" data-jump-to="integration">Integration</a>
             <a href="#troubleshooting" data-jump-to="troubleshooting">Troubleshooting</a>
             <a href="#workflow" data-jump-to="workflow">Workflow</a>
+            <a href="#tasks" data-jump-to="tasks">Tasks</a>
           </div>
         </footer>
       </main>
