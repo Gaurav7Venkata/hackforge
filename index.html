@@ -3,22 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="HackForge — The Hackathon Survival Guide. A shared technical knowledge hub for a 3-member CSE team competing in a 24-hour Space Stone: Cybersecurity & Digital Trust hackathon." />
+  <meta name="theme-color" content="#08090B" />
+  <meta name="description" content="HackForge — The Hackathon Survival Guide. A shared technical knowledge hub for a 3-member CSE team competing in a 3-day Space Stone: Cybersecurity & Digital Trust hackathon." />
   <title>HackForge — The Hackathon Survival Guide</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Subtle ambient Space Stone background glow -->
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="glow glow-blue"></div>
-    <div class="glow glow-purple"></div>
-    <div class="grid-overlay"></div>
-  </div>
-
   <!-- Reading Progress Bar -->
   <div class="progress-rail" aria-hidden="true">
     <div class="progress-fill" id="readingProgress"></div>
@@ -34,16 +25,8 @@
         <a href="#home" class="brand" data-nav-link="home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 40 40" fill="none">
-              <defs>
-                <linearGradient id="logoGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#38bdf8" />
-                  <stop offset="55%" stop-color="#6366f1" />
-                  <stop offset="100%" stop-color="#a855f7" />
-                </linearGradient>
-              </defs>
-              <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" fill="url(#logoGrad)" fill-opacity="0.18" stroke="url(#logoGrad)" stroke-width="2" stroke-linejoin="round" />
-              <polygon points="20,10 28.5,15 28.5,25 20,30 11.5,25 11.5,15" fill="url(#logoGrad)" fill-opacity="0.92" />
-              <path d="M20 3V10M35 11.5L28.5 15M35 28.5L28.5 25M20 37V30M5 28.5L11.5 25M5 11.5L11.5 15" stroke="#dbeafe" stroke-opacity="0.65" stroke-width="1.2" />
+              <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke="#EDEEF0" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="20,11 28,15.5 28,24.5 20,29 12,24.5 12,15.5" fill="#4F8CFF" />
             </svg>
           </span>
           <span class="brand-text">
@@ -110,7 +93,7 @@
           <p class="readiness-caption"><span id="readinessDone">0</span> of <span id="readinessTotal">0</span> checklist tasks done</p>
         </div>
         <div class="sidebar-meta">
-          <span>24-Hour Sprint Hub</span>
+          <span>3-Day Sprint Hub</span>
           <span class="kbd-hint"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
         </div>
       </div>
@@ -155,7 +138,7 @@
         <div class="topbar-right">
           <span class="status-badge">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>3-Dev Team · 24h</span>
+            <span>3-Dev Team · 3 Days</span>
           </span>
         </div>
       </header>
@@ -172,7 +155,7 @@
               <div class="hero-eyebrow">
                 <span class="badge badge-purple">Space Stone Theme</span>
                 <span class="badge badge-blue">Cybersecurity &amp; Digital Trust</span>
-                <span class="badge badge-neutral">24-Hour Hackathon</span>
+                <span class="badge badge-neutral">3-Day Hackathon</span>
               </div>
               <h1 class="hero-title">
                 HACKFORGE <span class="gradient-text">Survival Guide</span>
@@ -239,7 +222,7 @@
               <div class="panel-header">
                 <div>
                   <h3>Core Engineering Principles</h3>
-                  <p>Non-negotiable rules to keep a 3-person build stable for 24 hours.</p>
+                  <p>Non-negotiable rules to keep a 3-person build stable across 3 days.</p>
                 </div>
               </div>
               <div class="principles-list" id="principlesList"></div>
@@ -268,7 +251,7 @@
           <div class="section-header">
             <div class="section-kicker">01 · Prompt Engineering</div>
             <h2>AI Prompt Library</h2>
-            <p>14 structured, copy-ready prompts designed for every stage of a 24-hour build. Replace bracketed placeholders like <code>[PROJECT NAME]</code> or fill them in once below to update all prompts instantly.</p>
+            <p>14 structured, copy-ready prompts designed for every stage of a 3-day build. Replace bracketed placeholders like <code>[PROJECT NAME]</code> or fill them in once below to update all prompts instantly.</p>
           </div>
 
           <!-- Placeholder Filler Bar -->
@@ -485,7 +468,7 @@
           <!-- API Contracts -->
           <div class="subsection-header">
             <h2>API Contracts (Request &amp; Response Formats)</h2>
-            <p>Agree on this JSON shape in Hour 1. Frontend can mock the response while Backend and AI build in parallel.</p>
+            <p>Agree on this JSON shape on Day 1. Frontend can mock the response while Backend and AI build in parallel.</p>
           </div>
           <div class="contracts-grid" id="apiContractsGrid"></div>
 
@@ -571,8 +554,8 @@
         <section id="workflow" class="doc-section" data-section-title="Team Workflow">
           <div class="section-header">
             <div class="section-kicker">06 · Execution Strategy</div>
-            <h2>Team Workflow &amp; 24-Hour Plan</h2>
-            <p>Winning teams don't just write code—they coordinate smoothly, protect working demos, and keep scope disciplined from Hour 0 to final pitch.</p>
+            <h2>Team Workflow &amp; 3-Day Plan</h2>
+            <p>Winning teams don't just write code—they coordinate smoothly, protect working demos, and keep scope disciplined from kickoff to final pitch.</p>
           </div>
 
           <!-- 3-Member Role Matrix -->
@@ -629,10 +612,10 @@
             <ul class="checklist checklist-two-col" id="checkpointsList"></ul>
           </div>
 
-          <!-- 24-Hour Execution Timeline -->
+          <!-- 3-Day Execution Timeline -->
           <div class="subsection-header">
-            <h2>24-Hour Execution Strategy</h2>
-            <p>A realistic hour-by-hour battle plan including rest rotations, code freeze, and demo rehearsal.</p>
+            <h2>3-Day Execution Strategy</h2>
+            <p>A realistic day-by-day battle plan including sleep rotations, feature freeze, and demo rehearsal.</p>
           </div>
           <div class="timeline" id="timelineContainer"></div>
         </section>

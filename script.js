@@ -27,12 +27,12 @@
      ------------------------------------------------------------------------ */
   const DATA = {
     quickAccess: [
-      { target: 'prompts', icon: 'spark', badge: '14 Prompts', badgeClass: 'badge-purple', title: 'AI Prompt Library', desc: 'Reusable prompts for architecture, coding, integration, debugging, testing, and pitch prep.' },
-      { target: 'git', icon: 'git', badge: '10 Guides', badgeClass: 'badge-blue', title: 'Git & GitHub Guide', desc: 'Branching, PRs, merge conflict recovery, .gitignore, and environment variable safety.' },
-      { target: 'masterclass', icon: 'book', badge: '10 Concepts', badgeClass: 'badge-emerald', title: 'Development Masterclass', desc: 'Frontend, backend, APIs, HTTP, JSON, databases, CRUD, auth, AI APIs, and context.' },
-      { target: 'integration', icon: 'layers', badge: 'Architecture', badgeClass: 'badge-blue', title: 'Code Integration Guide', desc: 'Interactive data-flow diagram, API contracts, folder ownership, and testing checklist.' },
-      { target: 'troubleshooting', icon: 'wrench', badge: '8 Playbooks', badgeClass: 'badge-rose', title: 'Troubleshooting Centre', desc: 'Fast fixes for CORS, 404/500 errors, failed fetches, imports, env keys, and deploys.' },
-      { target: 'workflow', icon: 'users', badge: '24h Strategy', badgeClass: 'badge-amber', title: 'Team Workflow', desc: 'Role split, parallel dev rules, standup template, checkpoints, and hour-by-hour plan.' }
+      { target: 'prompts', icon: 'spark', badge: '14 Prompts', badgeClass: 'badge-neutral', title: 'AI Prompt Library', desc: 'Reusable prompts for architecture, coding, integration, debugging, testing, and pitch prep.' },
+      { target: 'git', icon: 'git', badge: '10 Guides', badgeClass: 'badge-neutral', title: 'Git & GitHub Guide', desc: 'Branching, PRs, merge conflict recovery, .gitignore, and environment variable safety.' },
+      { target: 'masterclass', icon: 'book', badge: '10 Concepts', badgeClass: 'badge-neutral', title: 'Development Masterclass', desc: 'Frontend, backend, APIs, HTTP, JSON, databases, CRUD, auth, AI APIs, and context.' },
+      { target: 'integration', icon: 'layers', badge: 'Architecture', badgeClass: 'badge-neutral', title: 'Code Integration Guide', desc: 'Interactive data-flow diagram, API contracts, folder ownership, and testing checklist.' },
+      { target: 'troubleshooting', icon: 'wrench', badge: '8 Playbooks', badgeClass: 'badge-neutral', title: 'Troubleshooting Centre', desc: 'Fast fixes for CORS, 404/500 errors, failed fetches, imports, env keys, and deploys.' },
+      { target: 'workflow', icon: 'users', badge: '3-Day Strategy', badgeClass: 'badge-neutral', title: 'Team Workflow', desc: 'Role split, parallel dev rules, standup template, checkpoints, and day-by-day plan.' }
     ],
 
     roadmap: [
@@ -40,7 +40,7 @@
       { id: 'road-2', title: 'Install & verify runtimes on all laptops', sub: 'Git, VS Code, Node.js and/or Python, plus Postman or Thunder Client.' },
       { id: 'road-3', title: 'Agree on your tech stack and folder ownership', sub: 'Keep it familiar: frontend/, backend/, ai_module/ (one lead per folder).' },
       { id: 'road-4', title: 'Set up API keys & .env.example safely', sub: 'Confirm each member can run a local test call without committing secrets.' },
-      { id: 'road-5', title: 'Draft a 1-page API contract before coding', sub: 'Lock request JSON, response JSON, and error format in Hour 1.' },
+      { id: 'road-5', title: 'Draft a 1-page API contract before coding', sub: 'Lock request JSON, response JSON, and error format on Day 1.' },
       { id: 'road-6', title: 'Prepare 5 realistic test cases for the demo', sub: 'Mix safe, suspicious, malformed, and edge-case inputs to verify honesty.' },
       { id: 'road-7', title: 'Back up a working demo video & screenshots', sub: 'Record a 60-second fallback clip before final submission just in case.' }
     ],
@@ -57,7 +57,7 @@
       {
         accent: 'blue',
         tag: 'Member A',
-        tagClass: 'badge-blue',
+        tagClass: 'badge-neutral',
         title: 'Frontend & UX Lead',
         subtitle: 'User interface, API calls, demo polish',
         points: [
@@ -71,7 +71,7 @@
       {
         accent: 'purple',
         tag: 'Member B',
-        tagClass: 'badge-purple',
+        tagClass: 'badge-neutral',
         title: 'Backend & Integration Lead',
         subtitle: 'API server, validation, CORS, deployment',
         points: [
@@ -85,7 +85,7 @@
       {
         accent: 'emerald',
         tag: 'Member C',
-        tagClass: 'badge-emerald',
+        tagClass: 'badge-neutral',
         title: 'AI & Security Logic Lead',
         subtitle: 'Heuristics, LLM prompts, evaluation',
         points: [
@@ -104,8 +104,8 @@
         category: 'Planning',
         name: '1. Problem Statement Analysis',
         purpose: 'Break down the hackathon brief into concrete user pain points, scope boundaries, and security/trust constraints.',
-        when: 'Hour 0–1, right after reading the Space Stone challenge statement.',
-        prompt: `Act as a senior software architect and cybersecurity mentor helping a 3-student CSE team in a 24-hour hackathon under the theme "Space Stone: Cybersecurity & Digital Trust".
+        when: 'Day 1, first hour — right after reading the Space Stone challenge statement.',
+        prompt: `Act as a senior software architect and cybersecurity mentor helping a 3-student CSE team in a 3-day hackathon under the theme "Space Stone: Cybersecurity & Digital Trust".
 
 Project / Challenge: [PROJECT NAME]
 Problem Statement: [PROBLEM STATEMENT]
@@ -113,7 +113,7 @@ Problem Statement: [PROBLEM STATEMENT]
 Please analyze this problem and give us:
 1. Core user problem in 2 plain-English sentences.
 2. Primary target user and one realistic usage scenario.
-3. 3 must-have MVP features that prove value within 24 hours.
+3. 3 must-have MVP features that prove value within the first two days.
 4. 3 out-of-scope features we should intentionally skip to avoid overbuilding.
 5. Key cybersecurity, privacy, and digital trust risks to handle carefully (including false positives/negatives).
 6. Concrete questions we should resolve before writing code.
@@ -124,9 +124,9 @@ Be realistic. Do not suggest enterprise-grade tools or claim guaranteed threat d
         id: 'prompt-eval',
         category: 'Planning',
         name: '2. Solution Evaluation',
-        purpose: 'Stress-test two or three hackathon ideas objectively against feasibility, impact, and 24-hour build risk.',
+        purpose: 'Stress-test two or three hackathon ideas objectively against feasibility, impact, and 3-day build risk.',
         when: 'When your team is debating between ideas and needs an unbiased tie-breaker.',
-        prompt: `We are a 3-member CSE team with 24 hours for a Cybersecurity & Digital Trust hackathon.
+        prompt: `We are a 3-member CSE team with 3 days for a Cybersecurity & Digital Trust hackathon.
 
 Compare these candidate solutions honestly:
 Option A: [OPTION A SUMMARY]
@@ -137,19 +137,19 @@ Our team's strongest skills: [TECH STACK]
 
 Score each option from 1 to 5 on:
 - Clarity of user problem
-- Technical feasibility in 24 hours
+- Technical feasibility in 3 days
 - Live demo reliability (low chance of breaking on stage)
 - Responsible cybersecurity / digital trust value
 - Clear distinction from generic wrapper apps
 
-Recommend ONE option with the biggest risks we must de-risk in the first 3 hours, plus a minimal fallback plan if the AI/API part misbehaves.`
+Recommend ONE option with the biggest risks we must de-risk on Day 1, plus a minimal fallback plan if the AI/API part misbehaves.`
       },
       {
         id: 'prompt-arch',
         category: 'Planning',
         name: '3. System Architecture',
         purpose: 'Design a minimal, modular 3-part architecture with clean folder structure and an agreed API contract.',
-        when: 'Hour 1–2, before members split into separate GitHub branches.',
+        when: 'Day 1, Hour 1–4, before members split into separate GitHub branches.',
         prompt: `Design a clean, hackathon-ready MVP architecture for [PROJECT NAME].
 
 Problem Statement: [PROBLEM STATEMENT]
@@ -162,7 +162,7 @@ Provide:
 2. Exact data flow from user input to displayed result (numbered steps).
 3. One concrete API contract for [ENDPOINT]: request JSON, success response JSON, and error response JSON.
 4. Which variables belong in .env (and confirm zero secrets touch frontend code).
-5. The thinnest end-to-end "vertical slice" we should finish in Hour 4.`
+5. The thinnest end-to-end "vertical slice" we should finish by the end of Day 1.`
       },
       {
         id: 'prompt-frontend',
@@ -330,7 +330,7 @@ Please:
 Changed code / diff:
 [PASTE GIT DIFF OR FILE]
 
-Check ONLY for high-value issues relevant to a 24-hour Cybersecurity & Digital Trust hackathon:
+Check ONLY for high-value issues relevant to a 3-day Cybersecurity & Digital Trust hackathon:
 1. Bugs, unhandled exceptions, or broken edge cases (empty/null/malformed input).
 2. Security basics: leaked API keys, injection risks, unvalidated URLs/inputs, overly permissive CORS in prod notes.
 3. Contract breaks: renamed JSON keys or changed HTTP status codes.
@@ -343,7 +343,7 @@ Rank findings as: Must Fix Now / Nice to Fix / Looks Good. Keep feedback concise
         category: 'Quality',
         name: '12. Testing',
         purpose: 'Generate a pragmatic test checklist covering happy paths, invalid inputs, and graceful failures.',
-        when: 'Hours 16–20, right after core integration works and before code freeze.',
+        when: 'Day 2 evening to Day 3 morning (Hour 40–56), right after core integration works and before feature freeze.',
         prompt: `Create a practical, fast-to-run test plan for [PROJECT NAME] focused on [FEATURE] and [ENDPOINT].
 
 Tech Stack: [TECH STACK]
@@ -362,7 +362,7 @@ Avoid overly academic test pyramids — focus on preventing live demo crashes.`
         category: 'Pitch',
         name: '13. Documentation',
         purpose: 'Write a clear, judge-friendly README.md with setup steps, architecture, and honest limitations.',
-        when: 'Hours 20–22, after your final feature merge and code freeze.',
+        when: 'Day 3, Hour 60–66, after your final feature merge and feature freeze.',
         prompt: `Write a clean, concise README.md for our hackathon project [PROJECT NAME].
 
 Theme: Space Stone — Cybersecurity & Digital Trust
@@ -384,7 +384,7 @@ Include these sections:
         category: 'Pitch',
         name: '14. Presentation Preparation',
         purpose: 'Structure a crisp 3–5 minute demo script and prepare honest answers for judge Q&A.',
-        when: 'Hours 21–24, after freezing code so your whole team practices the story.',
+        when: 'Day 3, Hour 62–72, after freezing code so your whole team practices the story.',
         prompt: `Help our 3-member CSE team prepare a crisp 4-minute pitch for [PROJECT NAME] under Space Stone: Cybersecurity & Digital Trust.
 
 Problem Statement: [PROBLEM STATEMENT]
@@ -586,7 +586,7 @@ DATABASE_URL=sqlite:///./hackforge.db`,
         concept: 'A program running on a server (e.g., Python FastAPI/Flask or Node.js Express) that listens on a port, receives requests from the frontend, runs business logic, and returns structured responses.',
         why: 'Browsers are untrusted environments—anyone can open DevTools and read frontend code. The backend hides API keys, enforces validation rules, and coordinates AI or database calls safely.',
         example: 'A FastAPI route listening at POST http://localhost:8000/api/analyze that rejects empty input, calls the AI module, and returns a clean JSON summary.',
-        hackathon: 'Member B owns this. Ship GET /api/health in Hour 2 so your team can instantly confirm the server is alive during integration and deployment.'
+        hackathon: 'Member B owns this. Ship GET /api/health early on Day 1 so your team can instantly confirm the server is alive during integration and deployment.'
       },
       {
         id: 'mc-apis',
@@ -596,7 +596,7 @@ DATABASE_URL=sqlite:///./hackforge.db`,
         concept: 'An API is a clearly defined menu of URLs (endpoints) and data rules allowing one program (like your Frontend) to ask another program (like your Backend or an AI service) to do work.',
         why: 'Decoupling means your Frontend doesn’t need to know how Python or the AI model works internally—it only needs to send the agreed request and read the agreed response.',
         example: 'Like a restaurant menu: the customer (Frontend) orders item #4 (POST /api/analyze) and receives the plated dish (JSON risk report) without entering the kitchen (Backend/AI).',
-        hackathon: 'Write your API contract in Hour 1 so all three members can work in parallel and connect cleanly without surprises.'
+        hackathon: 'Write your API contract on Day 1 so all three members can work in parallel and connect cleanly without surprises.'
       },
       {
         id: 'mc-http',
@@ -626,7 +626,7 @@ DATABASE_URL=sqlite:///./hackforge.db`,
         concept: 'Organized software designed to save, query, and update data reliably on disk. Relational DBs (SQLite, PostgreSQL) use structured tables; Document DBs (MongoDB, Firestore) store JSON-like documents.',
         why: 'Variables in RAM disappear every time your server restarts or redeploys. A database preserves scan logs, saved items, or user reports across sessions.',
         example: 'An SQLite table called scans with columns: id, input_summary, risk_level, created_at.',
-        hackathon: 'Only add a database if your hackathon MVP genuinely needs persistence! For a 24-hour demo, SQLite or a lightweight hosted DB (e.g., Supabase) beats complex multi-container setups.'
+        hackathon: 'Only add a database if your hackathon MVP genuinely needs persistence! For a 3-day demo, SQLite or a lightweight hosted DB (e.g., Supabase) beats complex multi-container setups.'
       },
       {
         id: 'mc-crud',
@@ -636,7 +636,7 @@ DATABASE_URL=sqlite:///./hackforge.db`,
         concept: 'CRUD stands for Create (POST), Read (GET), Update (PUT/PATCH), and Delete (DELETE). It maps user actions directly to HTTP methods and database queries.',
         why: 'Breaking a feature into C-R-U-D stops teams from missing key API routes or forgetting how records are viewed and cleaned up.',
         example: 'A security incident log lets users Create a report (POST /api/reports), Read the list (GET /api/reports), Update its status (PATCH /api/reports/12), and Delete a test entry (DELETE /api/reports/12).',
-        hackathon: 'For most 24-hour prototypes, Create + Read is enough to prove the core concept cleanly. Add Update/Delete only after the main flow is rock solid.'
+        hackathon: 'For most 3-day prototypes, Create + Read is enough to prove the core concept cleanly. Add Update/Delete only after the main flow is rock solid.'
       },
       {
         id: 'mc-auth',
@@ -666,7 +666,7 @@ DATABASE_URL=sqlite:///./hackforge.db`,
         concept: 'The practice of intentionally curating what information goes into a model’s prompt: role, task, exact schema, constraints, file snippets, and examples—while trimming irrelevant noise.',
         why: 'Vague prompts produce vague or broken code. Dumping 10 huge files hides the bug and wastes tokens; targeted context yields accurate, modular answers.',
         example: 'Instead of saying "fix my API", paste your 1-paragraph Project Context Card, the exact route snippet, the exact error message, and the expected JSON shape.',
-        hackathon: 'Use Prompt #8 (Context Engineering) in Hour 1 to pin a 20-line context card in team chat so all three developers get consistent AI outputs.'
+        hackathon: 'Use Prompt #8 (Context Engineering) on Day 1 to pin a 20-line context card in team chat so all three developers get consistent AI outputs.'
       }
     ],
 
@@ -709,7 +709,7 @@ DATABASE_URL=sqlite:///./hackforge.db`,
       {
         title: 'Request · POST /api/analyze',
         badge: 'Frontend → Backend',
-        badgeClass: 'badge-blue',
+        badgeClass: 'badge-neutral',
         code: `{
   "input_type": "url",
   "content": "https://example-login-check.invalid/verify",
@@ -719,7 +719,7 @@ DATABASE_URL=sqlite:///./hackforge.db`,
       {
         title: 'Success Response · 200 OK',
         badge: 'Backend → Frontend',
-        badgeClass: 'badge-emerald',
+        badgeClass: 'badge-neutral',
         code: `{
   "request_id": "req_8f21a9",
   "risk_level": "medium",
@@ -748,7 +748,7 @@ DATABASE_URL=sqlite:///./hackforge.db`,
       {
         title: 'Health Check · GET /api/health',
         badge: 'Quick Alive Test',
-        badgeClass: 'badge-purple',
+        badgeClass: 'badge-neutral',
         code: `{
   "status": "ok",
   "service": "hackforge-api",
@@ -836,7 +836,7 @@ Give me the minimal, secure CORS middleware config (including preflight OPTIONS 
         id: 'tr-404-500',
         category: 'Network & API',
         severity: 'High',
-        sevClass: 'badge-amber',
+        sevClass: 'badge-rose',
         title: 'API 404 Not Found & 500 Internal Server Error',
         subtitle: 'Endpoint path mismatch or unhandled backend exception.',
         symptom: 'DevTools Network tab shows status 404 (Not Found) or 500 (Internal Server Error) instead of 200 OK.',
@@ -890,7 +890,7 @@ Please show the clean merged code with zero conflict markers and explain why bot
         id: 'tr-deps',
         category: 'Environment & Build',
         severity: 'Medium',
-        sevClass: 'badge-blue',
+        sevClass: 'badge-amber',
         title: 'Missing Dependencies',
         subtitle: 'ModuleNotFoundError / Cannot find module',
         symptom: 'App crashes immediately after pulling teammate code because a newly added package isn’t installed on your laptop.',
@@ -937,7 +937,7 @@ Explain why it reads undefined/None and how to fix loading cleanly (without expo
         id: 'tr-import',
         category: 'Environment & Build',
         severity: 'Medium',
-        sevClass: 'badge-blue',
+        sevClass: 'badge-amber',
         title: 'Import & Path Errors',
         subtitle: 'ImportError / SyntaxError: Cannot use import statement outside a module',
         symptom: 'Files exist right in front of you, yet Python or Node says it cannot find or import them.',
@@ -961,7 +961,7 @@ Tell me the exact root cause (relative path, working directory, case sensitivity
         id: 'tr-deploy',
         category: 'Deployment',
         severity: 'High',
-        sevClass: 'badge-amber',
+        sevClass: 'badge-rose',
         title: 'Deployment Problems',
         subtitle: 'Works on localhost, fails after pushing to Vercel / Render / Railway',
         symptom: 'App builds locally but fails on cloud hosting, or deployed frontend still tries calling http://localhost:8000.',
@@ -989,15 +989,16 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
     ],
 
     cadence: [
-      { freq: 'Every 2 hrs', desc: '3-minute standing sync: Done / Next / Blocker' },
-      { freq: 'Every 4 hrs', desc: 'Live merge & end-to-end demo check on main' },
+      { freq: 'Every 3 hrs', desc: '3-minute standing sync: Done / Next / Blocker' },
+      { freq: 'Every 6 hrs', desc: 'Live merge & end-to-end demo check on main' },
+      { freq: 'Each day end', desc: '10-minute review: main runs end-to-end, plan tomorrow, stagger sleep' },
       { freq: '15-min rule', desc: 'Stuck on one bug for 15 min? Ping the team immediately' },
-      { freq: 'Hour 20', desc: 'Feature freeze! Bug fixes, tests, README & pitch only' }
+      { freq: 'Hour 60', desc: 'Feature freeze! Bug fixes, tests, README & pitch only' }
     ],
 
-    standupTemplate: `HACKFORGE SYNC — Hour [X]
+    standupTemplate: `HACKFORGE SYNC — Day [N], Hour [X]
 • Done: [what works and is pushed]
-• Next 2 hrs: [single clear deliverable]
+• Next 3 hrs: [single clear deliverable]
 • Blocker / Need from team: [none / exact error or contract question]
 • Branch status: [branch name — ready for PR? Y/N]`,
 
@@ -1008,21 +1009,21 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
     ],
 
     checkpoints: [
-      { id: 'cp-1', title: 'Checkpoint 1 (Hour 2): Contract & Repo Locked', sub: 'GitHub repo live, all 3 laptops cloned, folder layout & API JSON agreed.' },
-      { id: 'cp-2', title: 'Checkpoint 2 (Hour 5): Hello-World Vertical Slice', sub: 'Frontend button hits live Backend /api/health and displays response.' },
-      { id: 'cp-3', title: 'Checkpoint 3 (Hour 10): First Full Feature Integrated', sub: 'Real user input flows Frontend → Backend → AI module → UI result.' },
-      { id: 'cp-4', title: 'Checkpoint 4 (Hour 16): Error Paths & Fallbacks Working', sub: 'Invalid inputs, CORS, timeouts, and fallback JSON all handled safely.' },
-      { id: 'cp-5', title: 'Checkpoint 5 (Hour 20): Feature Freeze & Stability Pass', sub: 'No new features! Fresh clone test, UI polish, and bug fixes only.' },
-      { id: 'cp-6', title: 'Checkpoint 6 (Hour 23): Pitch Ready & Backup Recorded', sub: 'README finalized, live demo rehearsed twice, 60-sec backup clip saved.' }
+      { id: 'cp-1', title: 'Checkpoint 1 (Day 1, Hour 4): Contract & Repo Locked', sub: 'GitHub repo live, all 3 laptops cloned, folder layout & API JSON agreed.' },
+      { id: 'cp-2', title: 'Checkpoint 2 (Day 1, Hour 16): Hello-World Vertical Slice', sub: 'Frontend button hits live Backend /api/health and displays response.' },
+      { id: 'cp-3', title: 'Checkpoint 3 (Day 2, Hour 32): First Full Feature Integrated', sub: 'Real user input flows Frontend → Backend → AI module → UI result.' },
+      { id: 'cp-4', title: 'Checkpoint 4 (Day 2, Hour 46): Error Paths & Fallbacks Working', sub: 'Invalid inputs, CORS, timeouts, and fallback JSON all handled safely.' },
+      { id: 'cp-5', title: 'Checkpoint 5 (Day 3, Hour 60): Feature Freeze & Stability Pass', sub: 'No new features! Fresh clone test, UI polish, and bug fixes only.' },
+      { id: 'cp-6', title: 'Checkpoint 6 (Day 3, Hour 70): Pitch Ready & Backup Recorded', sub: 'README finalized, live demo rehearsed twice, 60-sec backup clip saved.' }
     ],
 
     timeline: [
-      { hours: 'Hour 0 – 2', phase: 'Scope & Architecture', desc: 'Read the Space Stone brief, pick ONE focused problem, draft the API contract JSON, set up the GitHub repo with .gitignore & .env.example, and create feature branches.', tags: ['Prompt #1–#3', 'Checkpoint 1', 'All 3 Members'] },
-      { hours: 'Hour 2 – 6', phase: 'Thin Vertical Slice', desc: 'Build the bare-bones skeleton in parallel: Member A builds the form + mock toggle, Member B builds /api/health + stub /api/analyze, Member C builds the first heuristic/AI function.', tags: ['Prompt #4–#6', 'Checkpoint 2', 'First Merge'] },
-      { hours: 'Hour 6 – 12', phase: 'Core Feature Build & Wire', desc: 'Connect live Frontend → Backend → AI module end-to-end. Test realistic safe and suspicious inputs. Keep commits small and run a 3-minute sync every 2 hours.', tags: ['Prompt #9', 'Checkpoint 3', 'Power Break'] },
-      { hours: 'Hour 12 – 17', phase: 'Hardening, Edge Cases & Rest', desc: 'Add loading/error states, validation, prompt-injection guardrails, and fallback JSON. Rotate short 60–90 min power naps so at least one rested pair of eyes reviews merges.', tags: ['Prompt #10–#12', 'Checkpoint 4', 'Rest Rotation'] },
-      { hours: 'Hour 17 – 20', phase: 'UI Polish & Deployment', desc: 'Tighten visual polish, deploy Backend & Frontend (or verify rock-solid local demo), run the Integration Testing Checklist, and verify zero leaked keys in Git.', tags: ['Checkpoint 5', 'Feature Freeze @ 20h'] },
-      { hours: 'Hour 20 – 24', phase: 'Freeze, Docs & Pitch Rehearsal', desc: 'No new features! Finalize README with honest limitations, record a 60-second fallback demo video, divide the 4-minute pitch across all 3 members, and rehearse twice.', tags: ['Prompt #13–#14', 'Checkpoint 6', 'Submit Early'] }
+      { hours: 'Day 1 · Hour 0 – 4', phase: 'Scope & Architecture', desc: 'Read the Space Stone brief, pick ONE focused problem, draft the API contract JSON, set up the GitHub repo with .gitignore & .env.example, and create feature branches.', tags: ['Prompt #1–#3', 'Checkpoint 1', 'All 3 Members'] },
+      { hours: 'Day 1 · Hour 4 – 20', phase: 'Thin Vertical Slice', desc: 'Build the bare-bones skeleton in parallel: Member A builds the form + mock toggle, Member B builds /api/health + stub /api/analyze, Member C builds the first heuristic/AI function.', tags: ['Prompt #4–#6', 'Checkpoint 2', 'First Merge'] },
+      { hours: 'Day 1–2 · Hour 20 – 40', phase: 'Core Feature Build & Wire', desc: 'Connect live Frontend → Backend → AI module end-to-end. Test realistic safe and suspicious inputs. Keep commits small and run a 3-minute sync every 3 hours.', tags: ['Prompt #9', 'Checkpoint 3', 'Day-End Review'] },
+      { hours: 'Day 2–3 · Hour 40 – 52', phase: 'Hardening, Edge Cases & Rest', desc: 'Add loading/error states, validation, prompt-injection guardrails, and fallback JSON. Plan a proper sleep block for each member every night, staggered, so at least one rested pair of eyes reviews merges.', tags: ['Prompt #10–#12', 'Checkpoint 4', 'Sleep Rotation'] },
+      { hours: 'Day 3 · Hour 52 – 60', phase: 'UI Polish & Deployment', desc: 'Tighten visual polish, deploy Backend & Frontend (or verify rock-solid local demo), run the Integration Testing Checklist, and verify zero leaked keys in Git.', tags: ['Checkpoint 5', 'Feature Freeze @ Hour 60'] },
+      { hours: 'Day 3 · Hour 60 – 72', phase: 'Freeze, Docs & Pitch Rehearsal', desc: 'No new features! Finalize README with honest limitations, record a 60-second fallback demo video, divide the 4-minute pitch across all 3 members, and rehearse twice.', tags: ['Prompt #13–#14', 'Checkpoint 6', 'Submit Early'] }
     ]
   };
 
@@ -1312,20 +1313,14 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
 
     document.getElementById('promptsContainer').innerHTML = list.map((p, idx) => {
       const isOpen = openIds.size ? openIds.has(p.id) : idx < 2;
-      const badgeMap = {
-        Planning: 'badge-blue',
-        Build: 'badge-purple',
-        Context: 'badge-emerald',
-        Integration: 'badge-amber',
-        Quality: 'badge-blue',
-        Pitch: 'badge-purple'
-      };
+      // Categories are neutral: colour is reserved for meaning (severity, warnings).
+      const badgeMap = {};
       return `
         <article class="prompt-card ${isOpen ? 'open' : ''}" id="${p.id}">
           <div class="prompt-head">
             <div class="prompt-meta-row">
               <span class="badge ${badgeMap[p.category] || 'badge-neutral'}">${escapeHtml(p.category)}</span>
-              <span class="muted" style="font-size:11.5px;font-family:var(--font-mono)">#${String(DATA.prompts.indexOf(p) + 1).padStart(2, '0')}</span>
+              <span class="prompt-index">#${String(DATA.prompts.indexOf(p) + 1).padStart(2, '0')}</span>
             </div>
             <h3 class="prompt-title">${escapeHtml(p.name.replace(/^\d+\.\s*/, ''))}</h3>
             <p class="prompt-desc">${escapeHtml(p.purpose)}</p>
@@ -1368,7 +1363,7 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
 
     document.getElementById('gitContainer').innerHTML = DATA.gitTopics.map((g, idx) => {
       const isOpen = idx === 0;
-      const badgeClass = g.tag === 'Safety' ? 'badge-rose' : g.tag === 'Recovery' ? 'badge-amber' : g.tag === 'Team' ? 'badge-purple' : 'badge-blue';
+      const badgeClass = g.tag === 'Safety' ? 'badge-rose' : g.tag === 'Recovery' ? 'badge-amber' : 'badge-neutral';
       return `
         <article class="accordion-item ${isOpen ? 'open' : ''}" id="${g.id}">
           <button type="button" class="accordion-trigger" aria-expanded="${isOpen}">
@@ -1385,7 +1380,7 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
             </div>
           </button>
           <div class="accordion-content">
-            <p style="margin:0;color:var(--text-secondary);font-size:13.7px">${g.body}</p>
+            <p class="accordion-body-text">${g.body}</p>
             ${makeCodeBlock(g.commandsLabel, g.commands, g.commands)}
           </div>
         </article>
@@ -1422,7 +1417,7 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
               </span>
             </div>
             <div class="accordion-right">
-              <span class="badge badge-purple">${escapeHtml(m.category)}</span>
+              <span class="badge badge-neutral">${escapeHtml(m.category)}</span>
               ${ICONS.chevron}
             </div>
           </button>
@@ -1487,10 +1482,10 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
     renderArchDetail();
 
     document.getElementById('apiContractsGrid').innerHTML = DATA.apiContracts.map(c => `
-      <div class="panel" style="padding:16px 18px">
-        <div class="panel-header" style="margin-bottom:8px">
+      <div class="panel panel-compact">
+        <div class="panel-header">
           <div>
-            <h3 style="font-size:0.96rem">${escapeHtml(c.title)}</h3>
+            <h3>${escapeHtml(c.title)}</h3>
           </div>
           <span class="badge ${c.badgeClass}">${escapeHtml(c.badge)}</span>
         </div>
@@ -1617,7 +1612,7 @@ List the top 3 likely causes (env vars, port binding, start command, CORS, or ha
       { section: 'home', sectionLabel: 'Home Dashboard', title: 'Preparation Roadmap', text: DATA.roadmap.map(r => r.title + ' ' + r.sub).join(' ') },
       { section: 'home', sectionLabel: 'Home Dashboard', title: 'Core Engineering Principles', text: DATA.principles.map(p => p.title + ' ' + p.desc).join(' ') },
       { section: 'integration', sectionLabel: 'Code Integration', title: 'Interactive Data-Flow Diagram & API Contracts', text: 'frontend backend ai module storage POST /api/analyze GET /api/health request response JSON ownership matrix' },
-      { section: 'workflow', sectionLabel: 'Team Workflow', title: '24-Hour Execution Strategy & Checkpoints', text: DATA.timeline.map(t => t.hours + ' ' + t.phase + ' ' + t.desc).join(' ') + ' standup cadence parallel development' }
+      { section: 'workflow', sectionLabel: 'Team Workflow', title: '3-Day Execution Strategy & Checkpoints', text: DATA.timeline.map(t => t.hours + ' ' + t.phase + ' ' + t.desc).join(' ') + ' standup cadence parallel development' }
     ];
 
     DATA.prompts.forEach(p => {
